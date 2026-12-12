@@ -4,8 +4,14 @@ const http = require('http');
 const express = require('express');
 const { Server } = require('socket.io');
 
+const fs = require('fs');
 const app = express();
-app.use(express.static(path.join(__dirname, 'public'), { maxAge: 0 }));
+// The game page can be in the "public" folder or right next to this file.
+const GAME_FILE = [path.join(__dirname, 'public', 'index.html'), path.join(__dirname, 'index.html')].find(f => fs.existsSync(f));
+app.get(['/', '/index.html'], (req, res) => {
+  if (GAME_FILE) res.sendFile(GAME_FILE);
+  else res.status(404).send('Game file missing: upload index.html next to server.js');
+});
 app.get('/health', (req, res) => res.send('ok'));
 
 const server = http.createServer(app);
