@@ -1,0 +1,16 @@
+{
+  "name": "voicer-party",
+  "version": "1.0.0",
+  "description": "Voicer Party: voice-acting party game with its own multiplayer server",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "4.22.3",
+    "socket.io": "4.8.3"
+  }
+}
