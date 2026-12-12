@@ -234,6 +234,7 @@ input,select{font:inherit;font-size:16px;color:#111;background:#f1f1f1;border:1p
       <button class="rec" id="gRec">● Record</button>
       <button id="gWatch" hidden>▶ Rewatch with my voice</button>
       <button class="hi" id="gNext">Next ▶</button>
+      <p class="hint" id="gHint" style="text-align:center;margin:0"></p>
       <div class="gap"></div>
       <button class="sm" id="gMic">Reset mic</button>
     </div>
@@ -267,13 +268,14 @@ input,select{font:inherit;font-size:16px;color:#111;background:#f1f1f1;border:1p
 .rate{grid-column:3/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px}
 .fav{text-align:center;font-size:20px;margin:-6px 0 14px}
 </style>
+<section class="scr" id="wait" hidden><div class="panel waitbox" id="waitBox"></div></section>
 <section class="scr" id="results" hidden><div class="blue" id="resBox"></div></section>
 <section class="scr" id="final" hidden><div class="blue" id="finBox"></div></section>
 </main>
 
 <style>
 #rw{position:fixed;inset:0;z-index:25;background:rgba(10,10,14,.88);display:grid;place-items:center;padding:16px;overflow:auto}
-.rwbox{max-width:760px;width:100%}
+.rwbox{max-width:min(760px,calc((100vh - 340px)*1.78 + 60px));min-width:min(100%,420px);width:100%}.rwbox .capline{margin:8px 8px 8px}.rwbox .wavebox canvas{height:110px}
 #pass{position:fixed;inset:0;z-index:20;background:rgba(10,10,14,.86);display:grid;place-items:center;padding:16px;text-align:center}
 #pass .card{max-width:420px;width:100%}
 #pass svg{width:150px;height:auto;animation:bob 2.4s ease-in-out infinite}
@@ -307,12 +309,41 @@ button:disabled{cursor:not-allowed}input[type=text],input[type=number],input:not
 .confetti{position:fixed;top:-14px;width:10px;height:14px;z-index:40;pointer-events:none;animation:fall linear forwards;border-radius:2px}
 @keyframes fall{to{transform:translateY(106vh) rotate(760deg)}}
 .sndbtn{min-width:44px}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;border:2px solid var(--cyan);color:#fff;padding:10px 18px;border-radius:999px;z-index:30;max-width:92vw;text-align:center}
+#wait .waitbox{max-width:760px;margin:0 auto;text-align:center}
+.wtitle{font-size:clamp(28px,4.4vw,42px);margin:6px 0 4px}.wtitle b{color:var(--cyan)}
+.wbig{width:clamp(110px,18vw,160px);height:auto;display:block;margin:10px auto 0;animation:bob 2.4s ease-in-out infinite}.wbig.talk{animation:talk .25s ease-in-out infinite alternate}
+.wbig svg{width:100%;height:auto}
+.wstate{font-size:18px;color:#d6d6dc;margin:6px 0 0}
+.wnext{display:inline-block;margin-top:12px;background:rgba(255,43,214,.18);border:2px solid var(--mag);color:#fff;border-radius:999px;padding:6px 16px;font-weight:600;animation:blink 1.4s infinite}
+.order{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 6px}
+.order .o{display:flex;align-items:center;gap:6px;background:#2b2b2f;border:2px solid #4c4c52;border-radius:999px;padding:3px 12px 3px 4px;font-size:14px}
+.order .o svg{width:30px;height:auto}.order .o.now{border-color:var(--cyan);background:rgba(86,210,240,.14)}.order .o.done{opacity:.75}.order .o .k{font-weight:700}
+.nudge{animation:nudge 1s ease-in-out infinite}
+@keyframes nudge{50%{transform:scale(1.06);box-shadow:0 0 0 6px rgba(86,210,240,.45)}}
+#chat{position:fixed;right:14px;bottom:14px;z-index:27;display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:calc(100vw - 28px)}
+#chatBtn{width:56px;height:56px;border-radius:50%;font-size:24px;padding:0;position:relative;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+#chatBadge{position:absolute;top:-4px;right:-4px;background:var(--mag);color:#fff;font-size:12px;font-weight:700;min-width:22px;height:22px;border-radius:11px;display:grid;place-items:center;padding:0 5px}
+#chatPeek{order:-2}#chatBox{order:-1;width:min(340px,calc(100vw - 28px));padding:10px;display:flex;flex-direction:column;gap:8px;border-radius:16px}
+.chathead{display:flex;justify-content:space-between;align-items:center}
+#chatLog{height:min(300px,45vh);overflow:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px}
+.cm{background:#2b2b2f;border-radius:12px;padding:5px 10px;max-width:88%;align-self:flex-start;word-wrap:break-word;font-size:15px}
+.cm b{color:var(--cyan);font-size:13px;display:block}.cm.me{align-self:flex-end;background:#1d4f60}.cm.me b{display:none}
+.cm.sys{align-self:center;background:none;color:#b9b9c0;font-size:13px;padding:0;text-align:center}.cm.big{font-size:30px;background:none;padding:0}
+.chatq{display:flex;gap:4px;flex-wrap:wrap}.chatq button{min-height:34px;padding:0 8px;font-size:18px}
+#chatForm{display:flex;gap:6px}#chatForm input{flex:1;min-height:40px}
+#chatPeek{background:#111;border:2px solid var(--cyan);border-radius:14px 14px 4px 14px;padding:6px 12px;max-width:260px;font-size:14px;animation:pop .2s ease-out}
+#chatPeek b{color:var(--cyan)}
+.floaty{position:fixed;bottom:90px;font-size:46px;z-index:31;pointer-events:none;animation:floatUp 2.8s ease-out forwards}
+@keyframes floatUp{to{transform:translateY(-62vh) scale(1.5);opacity:0}}
+#toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:#111;border:2px solid var(--cyan);color:#fff;padding:10px 18px;border-radius:999px;z-index:30;max-width:92vw;text-align:center}
 </style>
-<div id="rw" hidden><div class="panel rwbox"><h3 id="rwTitle" style="text-align:center;margin-bottom:6px"></h3><div id="rwRate" style="text-align:center;margin-bottom:8px"></div><div class="bezel"><div class="screen"><video id="mvid" playsinline muted preload="auto"></video><div id="rwScore" class="mini" style="position:absolute;top:10px;right:10px;background:rgba(0,0,0,.65);padding:4px 14px;border-radius:12px;font-size:22px"></div></div></div><div class="capline" id="rwCap"><small class="wh"></small><span></span></div><div class="wavebox"><canvas id="rwave" aria-label="Waveform of this take"></canvas></div><div class="row2" style="justify-content:center;margin-top:14px"><button class="hi" id="rwPlay">▶ Play again</button><button id="rwClose">Close</button></div></div></div>
+<div id="rw" hidden><div class="panel rwbox"><h3 id="rwTitle" style="text-align:center;margin-bottom:6px"></h3><div id="rwRate" style="text-align:center;margin-bottom:8px"></div><div class="bezel"><div class="screen"><video id="mvid" playsinline muted preload="auto"></video><div id="rwScore" class="mini" style="position:absolute;top:10px;right:10px;background:rgba(0,0,0,.65);padding:4px 14px;border-radius:12px;font-size:22px"></div></div></div><div class="capline" id="rwCap"><small class="wh"></small><span></span></div><div class="wavebox"><canvas id="rwave" aria-label="Waveform of this take"></canvas></div><div class="row2" style="justify-content:center;margin-top:14px"><button class="hi" id="rwPlay">▶ Play again</button><button id="rwClose">Close</button><span id="rwShow" class="row2" style="margin:0" hidden></span></div></div></div>
 <div id="pick" hidden><div class="panel pickbox"><div class="pickhead"><h2 id="pkTitle"></h2><div id="pkTabs"></div></div><p class="hint" id="pkHint"></p><div class="pkprev" id="pkPrev" hidden><div class="bezel"><div class="screen"><video id="pkVid" playsinline preload="auto"></video></div></div></div><div class="pgrid" id="pkGrid"></div><div class="row2 pkfoot"><button class="sm" id="pkAdd">＋ Add clips</button><button class="sm" id="pkRand">🎲 Random</button><span class="muted" id="pkCount"></span><span style="flex:1"></span><button id="pkCancel">Cancel</button><button class="hi" id="pkDone">Done</button></div></div></div>
 <div id="pass" hidden><div class="card panel" id="passCard"></div></div>
 <div id="toast" hidden></div>
+<div id="chat" hidden><div id="chatPeek" hidden></div><button id="chatBtn" class="hi" aria-label="Open chat" aria-expanded="false">💬<span id="chatBadge" hidden></span></button>
+  <div id="chatBox" class="panel" hidden><div class="chathead"><b>Room chat</b><button class="sm" id="chatX" aria-label="Close chat">✕</button></div><div id="chatLog" aria-live="polite"></div>
+  <div class="chatq"><button class="sm" data-emo="😂" aria-label="Send 😂">😂</button><button class="sm" data-emo="👏" aria-label="Send 👏">👏</button><button class="sm" data-emo="🔥" aria-label="Send 🔥">🔥</button><button class="sm" data-emo="😮" aria-label="Send 😮">😮</button><button class="sm" data-emo="💀" aria-label="Send 💀">💀</button><button class="sm" data-emo="❤️" aria-label="Send ❤️">❤️</button><button class="sm" data-emo="👀" aria-label="Send 👀">👀</button></div><form id="chatForm" autocomplete="off"><input id="chatIn" maxlength="200" placeholder="Say something…" aria-label="Chat message"><button class="hi sm">Send</button></form></div></div>
 
 <script>
 {
@@ -373,8 +404,9 @@ function cleanWin(w){return Array.isArray(w)?w.slice(0,300).filter(x=>Array.isAr
 const cleanCues=a=>Array.isArray(a)?a.slice(0,500).map(q=>({s:+q.s||0,e:+q.e||0,t:String(q.t||'').slice(0,300),...(q.who?{who:String(q.who).slice(0,24)}:{}),...(Array.isArray(q.w)?{w:q.w.slice(0,120).map(w=>({t:String(w.t||'').slice(0,40),s:+w.s||0,e:+w.e||0}))}:{})})):[];
 
 /* ---------- screens ---------- */
-const SCR=['menu','lib','chars','lobby','game','results','final'];
-function show(id){stopPlayback();hideScore();if(!$('#rw').hidden)closeRw();if(!$('#pick').hidden)closePick(null);if(lv&&!lv.paused)lv.pause();SCR.forEach(s=>$('#'+s).hidden=s!==id);window.scrollTo(0,0);
+const SCR=['menu','lib','chars','lobby','game','wait','results','final'];
+function show(id){stopPlayback();hideScore();if(!$('#rw').hidden)closeRw(true);if(!$('#pick').hidden)closePick(null);if(lv&&!lv.paused)lv.pause();SCR.forEach(s=>$('#'+s).hidden=s!==id);window.scrollTo(0,0);
+  showChat();if(id==='wait')renderWait();
   if(id==='menu')renderMenu();if(id==='lib')renderLib();if(id==='chars')renderChars();if(id==='lobby')renderLobby()}
 const cur=()=>SCR.find(s=>!$('#'+s).hidden);
 
@@ -811,14 +843,21 @@ async function openRewatch(take,clip,title,rateTo){if(!take)return;const rr=$('#
   setWave(cv,{an,t0:s,t1:e,rec:take.an,recStart:s,lead:take.lead||0,msg:'No audio'});
   playRw();
   if(!take.an&&(take.buf||take.audio)){try{if(!take.buf)take.buf=await getAC().decodeAudioData(take.audio.slice(0));take.an=await analyzeBuffer(take.buf);if(RW.takes[0]===take&&cv._opts){cv._opts.rec=take.an;cv._static=null}}catch(e){}}}
-function closeRw(){stopRw();$('#rw').hidden=true;RW.clip=null;RW.takes=[]}
+function closeRw(force){if(RW.show&&!force)return;RW.show=false;$('#rwShow').hidden=true;$('#rwClose').hidden=false;stopRw();$('#rw').hidden=true;RW.clip=null;RW.takes=[]}
 
 /* ---------- game screen ---------- */
 const CAP_LEAD=0.18;
 function capProgress(q,t){if(q.w&&q.w.length){const L=q.t.length||1;let done=0,pos=0;for(const w of q.w){const len=w.t.length+1;if(t>=w.e)done=pos+len;else if(t>w.s){done=pos+len*clamp((t-w.s)/((w.e-w.s)||0.2));break}else break;pos+=len}return clamp(done/L)}
   return clamp((t-q.s)/((q.e-q.s)||1))}
+/* one line at a time: each line stays up long enough to read, and the next line waits for its turn */
+const CAP_HOLD=2.2,CAP_TAIL=0.6;
+function capPick(list0,t){const list=list0.filter(q=>q.t).sort((a,b)=>a.s-b.s);let idx=-1;
+  for(let i=0;i<list.length;i++){const q=list[i],nx=list[i+1];const cap=nx?nx.s-0.05:Infinity;const hold=Math.max(q.s+0.5,Math.min(Math.max(q.e+CAP_TAIL,q.s+CAP_HOLD),cap));
+    if(t>=q.s-CAP_LEAD&&t<hold)idx=i}
+  if(idx>=0)return {cue:list[idx],next:false};
+  const up=list.find(q=>q.s>t);return {cue:up||null,next:!!up}}
 function drawCap(t,c=gameClip(),el=$('#cap'),win=null){const sp=el.querySelector('span'),wh=el.querySelector('.wh');let cue=null,next=false;
-  if(c){const list=cuesIn(c);cue=list.find(q=>t>=q.s-CAP_LEAD&&t<=q.e+0.1&&q.t);if(!cue){cue=list.find(q=>q.s>t&&q.t);next=!!cue}}
+  if(c){const pk=capPick(cuesIn(c),t);cue=pk.cue;next=pk.next}
   if(!cue){if(sp.textContent){sp.textContent='';el.dataset.k='';if(wh)wh.textContent=''}return}
   const k=cue.s+'|'+cue.t;if(el.dataset.k!==k){sp.textContent='“'+cue.t+'”';if(wh)wh.textContent=cue.who||'';el.dataset.k=k}
   el.classList.toggle('next',next);el.classList.toggle('oth',!next&&!!win&&!inWin(win,(cue.s+cue.e)/2,0));const L=cue.t.length;sp.style.setProperty('--p',next?'0%':((1+capProgress(cue,t)*L)/(L+2)*100).toFixed(1)+'%')}
@@ -831,9 +870,11 @@ function renderControls(){if(!G)return;const c=gameClip(),t=curTake(),busy=S.bus
   const r=$('#gRec');r.textContent=S.recording?'■ Stop recording':(t?'↻ Record again':'● Record');r.disabled=!c||(busy&&!S.recording);
   const w=$('#gWatch');w.hidden=!t||!t.buf;w.disabled=busy;
   const W=curWin(),idle=!!W&&!W.win.length;if(idle){r.disabled=true;r.textContent='● Record'}document.querySelectorAll('#gRole button').forEach(b=>b.disabled=busy);
-  $('#gNext').disabled=busy;$('#gNext').textContent=last?'Finish ▶':'Next ▶';$('#gMic').disabled=busy}
+  $('#gNext').disabled=busy;$('#gNext').textContent=last?(G.mode==='online'?'Finish ✓':'Finish ▶'):'Next ▶';$('#gMic').disabled=busy;
+  const online=G.mode==='online',wantFin=online&&last&&(!!t||isIdle());$('#gNext').classList.toggle('nudge',wantFin&&!busy);
+  $('#gHint').textContent=online&&last?(G.together?'When your lines are done, press Finish so everyone can watch.':'Friends are waiting. Press Finish when you’re done.'):''}
 function renderGame(){if(!G)return;const c=gameClip();
-  const who=G.mode==='online'?'Your turn':esc(S.players[G.p].name)+'’s turn';$('#banner').innerHTML=G.mode==='online'?'Your turn':`<b>${who.replace('’s turn','')}</b>’s turn`;
+  $('#banner').innerHTML=G.mode==='online'?(G.together?'Voice <b>your character</b>, then press Finish':'<b>Your</b> turn'):`<b>${esc(S.players[G.p].name)}</b>’s turn`;
   if(c&&v.dataset.id!==c.id){v.src=c.url;v.dataset.id=c.id;v.load()}
   renderSide();renderRole();renderControls();
   const cv=$('#gwave');const t=curTake();const W=curWin();
@@ -844,7 +885,7 @@ function curWin(){if(!G)return null;const c=gameClip();if(!c)return null;
   const pk=((G.pick||{})[G.key]||{})[G.idx];if(pk&&speakersOf(c).includes(pk))return {win:winFor(c,[pk]),label:pk};return null}
 const isIdle=()=>{const W=curWin();return !!W&&!W.win.length};
 function renderRole(){const el=$('#gRole');const c=gameClip();if(!G||!c){el.innerHTML='';return}const W=curWin();
-  if(G.together){el.innerHTML=W?(W.win.length?`<span class="lbl">You voice</span><b style="color:var(--cyan);text-align:center">${esc(W.label)}</b>`:'<span class="lbl">You sit this clip out. Press Next.</span>'):'<span class="lbl">You voice <b style="color:var(--cyan)">everything</b></span>';return}
+  if(G.together){el.innerHTML=W?(W.win.length?`<span class="lbl">You voice</span><b style="color:var(--cyan);text-align:center">${esc(W.label)}</b>`:'<span class="lbl">You sit this clip out. Press '+(G.idx>=G.set.length-1?'Finish ✓':'Next')+'.</span>'):'<span class="lbl">You voice <b style="color:var(--cyan)">everything</b></span>';return}
   const sp=speakersOf(c);if(sp.length<2){el.innerHTML='';return}const pk=W?W.label:'';
   el.innerHTML='<span class="lbl">Who do you voice?</span>'+['',...sp].map(n=>`<button class="chip${n===pk?' on':''}" data-role="${esc(n)}">${n?esc(n):'Everyone'}</button>`).join('')}
 function loop(){
@@ -880,7 +921,8 @@ async function startLocal(){if(!S.players.length){toast('Add a player');return}c
   if(together){const parts=assignParts(sets[0],S.players.map((_,i)=>i));S.players.forEach((_,i)=>G.parts[i]=parts[i])}
   show('game');renderGame();showPass()}
 function showPass(){const pc=$('#passCard');
-  if(G.mode==='online'){pc.innerHTML=`${charSVG(S.settings.myChar)}<h2>Ready, ${esc(myName())}?</h2><p>${G.set.length} clip${G.set.length>1?'s':''} to voice. Watch each one, then record your take.</p><button class="hi" id="passGo" style="width:100%;min-height:54px;font-size:20px">Start my turn</button>`}
+  if(G.mode==='online'){pc.innerHTML=G.together?`${charSVG(S.settings.myChar)}<h2>Everyone voices at once!</h2><p>You voice your own character on ${G.set.length} clip${G.set.length>1?'s':''}. When you’re done, press <b>Finish ✓</b> so the watch party can start.</p><button class="hi" id="passGo" style="width:100%;min-height:54px;font-size:20px">Let’s go</button>`
+    :`${charSVG(S.settings.myChar)}<h2>It’s your turn, ${esc(myName())}!</h2><p>${G.set.length} clip${G.set.length>1?'s':''} to voice. Everyone else waits, then you all watch and rate together.</p><button class="hi" id="passGo" style="width:100%;min-height:54px;font-size:20px">Start my turn</button>`}
   else{const p=S.players[G.p];pc.innerHTML=`${charSVG(p.char)}<h2>${esc(p.name)}’s turn</h2><p>Pass the device to <b>${esc(p.name)}</b>. ${G.set.length} clip${G.set.length>1?'s':''} to voice.</p><button class="hi" id="passGo" style="width:100%;min-height:54px;font-size:20px">Start my turn</button>`}
   $('#pass').hidden=false;$('#passGo').onclick=()=>{$('#pass').hidden=true;getAC();hearClip()}}
 function nextClip(btn){if(!G||S.busy)return;if(!curTake()&&!isIdle()&&!confirm2(btn,'Skip? Scores 0'))return;stopPlayback();hideScore();
@@ -892,19 +934,19 @@ function finishTurn(){const takes=myTakes();const avg=turnAvg(takes,G.set,G.toge
 function showResults(){const takes=myTakes();const avg=G.mode==='local'?G.avg[G.p]:G.avgMe;
   const name=G.mode==='local'?S.players[G.p].name:myName(),ch=G.mode==='local'?S.players[G.p].char:S.settings.myChar;
   let nextBtn;if(G.mode==='local'){nextBtn=G.p<S.players.length-1?`<button class="hi" id="rNext">Next: ${esc(S.players[G.p+1].name)} ▶</button>`:`<button class="hi" id="rNext">Final results ▶</button>`}
-  else nextBtn=`<button class="hi" id="rNext">Everyone’s scores ▶</button>`;
+  else nextBtn=`<button class="hi" id="rNext">Continue ▶</button>`;
   $('#resBox').innerHTML=`<h2>Results</h2><div class="who">${charSVG(ch)}<span>${esc(name)}</span></div><p class="pct">${fmt(avg)}%</p><p class="quip">${esc(quip(avg))}</p>
   <div class="rlist">${G.set.map((id,i)=>{const c=clipById(id),t=takes[i];const pp=G.together?((G.parts||{})[G.key]||[])[i]:null,idle=pp&&Array.isArray(pp.win)&&!pp.win.length;return `<div class="rrow"><img alt="" src="${esc(thumbOf(c))}"><span class="sc">${idle?'Sat out':'Score: '+fmt(t&&t.res?t.res.overall:0)+'%'}${t&&t.label?'<br><span class="muted" style="color:#dfe3ff">as '+esc(t.label)+'</span>':''}</span><canvas data-ri="${i}"></canvas>${t&&t.buf?`<button class="sm" data-pv="${i}" aria-label="Rewatch take ${i+1}">▶ Rewatch</button>`:'<span></span>'}</div>`}).join('')}</div>
   <div class="foot">${nextBtn}</div>`;
   show('results');
   G.set.forEach((id,i)=>{const c=clipById(id),t=takes[i],cv=document.querySelector(`#resBox canvas[data-ri="${i}"]`);if(!c||!cv)return;const [s,e]=segOf(c);analyzeClip(c).then(an=>setWave(cv,{an,t0:s,t1:e,rec:t&&t.an,recStart:s,lead:t?t.lead:0,msg:'No audio'}))});
   $('#resBox').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.pv!=null){const tk=takes[+b.dataset.pv];openRewatch(tk,tk&&clipById(tk.clipId),name+' · clip '+(+b.dataset.pv+1))}else if(b.id==='rNext'){playVoice(null);
-    if(G.mode==='online'){showFinal();return}
+    if(G.mode==='online'){if(N.game&&N.game.phase==='done')showFinal();else show('wait');return}
     if(G.p<S.players.length-1){const np=G.p+1;const go=ids=>{if(!G)return;G.p=np;G.key=np;G.idx=0;if(ids){G.sets[np]=ids;G.allIds=[...new Set(G.sets.flat().filter(Boolean))]}G.set=G.sets[np];show('game');renderGame();showPass()};
       if(G.chooseEach&&!G.sets[np]){pickOwn(S.players[np].name+', pick your clips').then(ids=>go(ids&&ids.length?ids:pickSet(gameClips().length?gameClips():S.clips.filter(c=>!c.remote),G.sets[0].length)))}else go(null)}else showFinal()}}}
 function showFinal(){
   let rows,doneAll=true;
-  if(G&&G.mode==='online'){rows=N.roster.map(p=>{const r=N.results[p.id];if(!r)doneAll=false;return {name:p.name,char:p.char,img:p.img,avg:r?r.avg:null,takes:r?r.takes:[],me:p.id===N.me,id:p.id}})}
+  if(G&&G.mode==='online'){rows=N.roster.filter(p=>!N.game||!N.game.order||!N.game.order.length||N.game.order.includes(p.id)).map(p=>{const r=N.results[p.id];if(!r)doneAll=false;return {name:p.name,char:p.char,img:p.img,avg:r?r.avg:null,takes:r?r.takes:[],me:p.id===N.me,id:p.id}})}
   else if(G){rows=S.players.map((p,i)=>({name:p.name,char:p.char,avg:G.avg[i]??0,takes:G.takes[i]||[],id:i}))}else rows=[];
   rows.sort((a,b)=>(b.avg??-1)-(a.avg??-1));
   const host=!G||G.mode!=='online'||N.role==='host';
@@ -1000,7 +1042,7 @@ function setChar(i){if(S.chMode==='online'){S.settings.myChar=i}else{const p=S.p
 
 /* ---------- online multiplayer (PeerJS) ---------- */
 const PEER_URL='https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js';
-const N={role:null,peer:null,code:'',me:'',conns:new Map(),hostConn:null,roster:[],game:null,results:{},incoming:{},connecting:false,timer:null,ratings:{},rsum:{},mine:{},joinSeq:0,relay:null,via:'',playlist:[],requests:[],up:{},mySug:[],catalog:null};
+const N={role:null,peer:null,code:'',me:'',conns:new Map(),hostConn:null,roster:[],game:null,results:{},incoming:{},connecting:false,timer:null,ratings:{},rsum:{},mine:{},joinSeq:0,relay:null,via:'',playlist:[],requests:[],up:{},mySug:[],catalog:null,chat:[]};
 let peerLib=null;
 function loadPeer(){if(window.Peer)return Promise.resolve();if(!peerLib)peerLib=new Promise((res,rej)=>{const s=document.createElement('script');s.src=PEER_URL;s.onload=()=>window.Peer?res():rej(new Error('Online library failed to start'));s.onerror=()=>{peerLib=null;s.remove();rej(new Error('Couldn’t load the online library. Check your internet.'))};document.head.appendChild(s)});return peerLib}
 const BASE_ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'},
@@ -1019,7 +1061,7 @@ function broadcast(msg){for(const c of N.conns.values())send(c,msg)}
 async function abOf(x){if(x instanceof ArrayBuffer)return x;if(ArrayBuffer.isView(x))return x.buffer.slice(x.byteOffset,x.byteOffset+x.byteLength);if(x instanceof Blob)return await x.arrayBuffer();return null}
 const cleanRoster=r=>Array.isArray(r)?r.map(p=>({id:String(p.id),name:String(p.name||'Player').slice(0,20),img:okImg(p.img)?p.img:null,char:okImg(p.img)?'custom':normChar(+p.char||0),status:String(p.status||''),avg:p.avg==null?null:+p.avg})):[];
 function netMsg(t){const el=$('#netMsg');if(el)el.textContent=t}
-function onNetChange(){const sc=cur();if(sc==='lobby')renderLobby();if(sc==='game')renderSide();if(sc==='final'&&G&&G.mode==='online')showFinal()}
+function onNetChange(){const sc=cur();if(sc==='lobby')renderLobby();if(sc==='game')renderSide();if(sc==='wait')renderWait();if(sc==='final'&&G&&G.mode==='online')showFinal()}
 /* ---------- own game server (Socket.io): used when the page is opened from the Voicer Party server ---------- */
 const SV={ok:false,sock:null,cid:'c'+uid()+uid(),conns:new Map(),hostConn:null};
 function loadServerLib(){if(!/^https?:$/.test(location.protocol))return Promise.resolve(false);return new Promise(res=>{const sc=document.createElement('script');sc.src='socket.io/socket.io.js';sc.onload=()=>res(!!window.io);sc.onerror=()=>{sc.remove();res(false)};document.head.appendChild(sc)})}
@@ -1126,9 +1168,10 @@ function sendRoster(){if(N.role==='host')broadcast({t:'roster',roster:N.roster})
 async function hostHandle(conn,d){if(N.role!=='host'||!d||typeof d!=='object')return;const id=conn.peer;
   if(d.t==='hello'){let base=String(d.name||'Player').slice(0,17)||'Player',name=base,k=2;while(N.roster.some(p=>p.name===name&&p.id!==id))name=base+' '+k++;
     N.conns.set(id,conn);const im=okImg(d.img)?d.img:null;if(!N.roster.some(p=>p.id===id))N.roster.push({id,name,char:im?'custom':normChar(+d.char||0),img:im,status:'lobby',avg:null});
-    send(conn,{t:'welcome',code:N.code,you:id,inGame:!!N.game});sendRoster();toast(name+' joined');sfx('join');return}
+    send(conn,{t:'welcome',code:N.code,you:id,inGame:!!N.game});sendRoster();toast(name+' joined');sfx('join');send(conn,{t:'chat-log',log:N.chat.slice(-40)});sysChat('👋 '+name+' joined');return}
   if(!N.conns.has(id))return;
   if(d.t==='need-clip'){const c=S.clips.find(x=>mk(x)===String(d.id)&&x.blob)||clipById(String(d.id));if(c)sendClip(conn,c);return}
+  if(d.t==='chat'){hostChat(id,d.text);return}
   if(d.t==='catalog?'){send(conn,{t:'catalog',clips:S.clips.filter(c=>!c.remote).slice(0,300).map(c=>{const it=itemOfClip(c);return {id:it.id,name:it.name,thumb:it.thumb||'',len:it.len,lines:it.lines,who:it.who.slice(0,6)}})});return}
   if(d.t==='suggest'){const p=N.roster.find(q=>q.id===id);const fromName=p?p.name:'Someone';let n=0;
     for(const it of (Array.isArray(d.items)?d.items.slice(0,5):[])){if(N.requests.filter(r=>r.status==='pending').length>=30)break;
@@ -1142,9 +1185,11 @@ async function hostHandle(conn,d){if(N.role!=='host'||!d||typeof d!=='object')re
   if(d.t==='status'){const p=N.roster.find(q=>q.id===id);if(p&&p.status!=='done'){p.status=String(d.status);sendRoster()}return}
   if(d.t==='rate'&&N.game&&d.gid===N.game.gid){hostRate(id,String(d.to),d.stars);return}
   if(d.t==='submit'&&N.game&&d.gid===N.game.gid){const takes=[];for(const t of (d.takes||[]))takes.push(t?{clipId:String(t.clipId),res:t.res||{},lead:+t.lead||0,audio:await abOf(t.audio),mime:String(t.mime||''),win:cleanWin(t.win),label:t.label?String(t.label).slice(0,60):null}:null);hostResult(id,{avg:+d.avg||0,takes})}}
-function hostResult(id,r){if(!N.game)return;N.results[id]=r;const p=N.roster.find(q=>q.id===id);if(p){p.status='done';p.avg=r.avg}
-  broadcast({t:'result',from:id,gid:N.game.gid,avg:r.avg,takes:r.takes.map(t=>t&&{clipId:t.clipId,res:t.res,lead:t.lead,audio:t.audio,mime:t.mime,win:t.win||null,label:t.label||null})});sendRoster()}
-function hostDrop(conn){if(!N.conns.has(conn.peer))return;N.conns.delete(conn.peer);N.requests=N.requests.filter(r=>r.from!==conn.peer||r.status==='ready');for(const [k,u] of Object.entries(N.up))if(u.from===conn.peer)delete N.up[k];const p=N.roster.find(q=>q.id===conn.peer);N.roster=N.roster.filter(q=>q.id!==conn.peer);delete N.results[conn.peer];sendRoster();toast((p?p.name:'Someone')+' left')}
+function hostResult(id,r){if(!N.game||N.results[id])return;N.results[id]=r;const p=N.roster.find(q=>q.id===id);if(p){p.status='done';p.avg=r.avg}
+  broadcast({t:'result',from:id,gid:N.game.gid,avg:r.avg,takes:r.takes.map(t=>t&&{clipId:t.clipId,res:t.res,lead:t.lead,audio:t.audio,mime:t.mime,win:t.win||null,label:t.label||null})});sendRoster();
+  if(!r.skipped)sysChat('✓ '+pname(id)+' finished');afterResult(id)}
+function hostDrop(conn){if(!N.conns.has(conn.peer))return;N.conns.delete(conn.peer);N.requests=N.requests.filter(r=>r.from!==conn.peer||r.status==='ready');for(const [k,u] of Object.entries(N.up))if(u.from===conn.peer)delete N.up[k];const p=N.roster.find(q=>q.id===conn.peer);N.roster=N.roster.filter(q=>q.id!==conn.peer);delete N.results[conn.peer];sendRoster();toast((p?p.name:'Someone')+' left');sysChat((p?p.name:'Someone')+' left');
+  const g=N.game;if(g&&g.phase==='play'){if(g.mode==='normal'&&g.turnId===conn.peer)nextTurn();else if(g.mode==='together'&&!leftToFinish().length)startWatch()}}
 async function sendClip(conn,c){const key=mk(c);conn._sending=conn._sending||new Set();if(conn._sending.has(key))return;conn._sending.add(key);
   try{const ab=await c.blob.arrayBuffer();const CH=conn.chunk||(conn.relay?45*1024:192*1024),n=Math.max(1,Math.ceil(ab.byteLength/CH));
     for(let i=0;i<n;i++){if(conn.relay){if(!conn.open)break;await conn.send({t:'chunk',id:key,i,n,data:ab.slice(i*CH,(i+1)*CH)});continue}
@@ -1156,11 +1201,64 @@ function hostStart(){if(N.role!=='host'||S.busy)return;const pool=gameClips();co
   const k=Math.max(1,Math.min(20,parseInt(S.settings.k)||3,pool.length||1));const ids=chosen.length?chosen.slice(0,20):pickSet(pool,k);const gid=uid();
   const waiting=N.requests.filter(r=>r.status==='uploading').length;if(waiting)toast('Still getting '+waiting+' clip'+(waiting>1?'s':'')+'. They’ll be in the next game.');
   N.playlist=[];const mode=S.settings.mode==='together'?'together':'normal';const parts=mode==='together'?assignParts(ids,N.roster.map(p=>p.id)):null;
-  N.game={gid,ids,mode,parts};N.results={};N.ratings={};N.rsum={};N.mine={};N.roster.forEach(p=>{p.status=p.id===N.me?'playing':'loading';p.avg=null});
-  broadcast({t:'start',gid,clips:ids.map(id=>metaOf(clipById(id))),mode,parts});sendRoster();beginOnline()}
+  const order=N.roster.map(p=>p.id);if(mode==='normal')order.sort(()=>Math.random()-.5);
+  N.game={gid,ids,mode,parts,order,phase:'play',turnId:null,list:[],show:-1,nudged:{},tStart:Date.now()};N.results={};N.ratings={};N.rsum={};N.mine={};N.roster.forEach(p=>{p.status=p.id===N.me?'waiting':'loading';p.avg=null});
+  broadcast({t:'start',gid,clips:ids.map(id=>metaOf(clipById(id))),mode,parts,order});sendRoster();
+  sysChat(mode==='together'?'Game on! Everyone voices their own character at once.':'Game on! Turn order: '+order.map(id=>(N.roster.find(p=>p.id===id)||{}).name).join(' → '));
+  if(mode==='together'){netStatus('playing');beginOnline()}else setTurn(order[0])}
+/* ---------- turns, reminders and the watch party (host decides, everyone follows) ---------- */
+const pname=id=>(N.roster.find(p=>p.id===id)||{}).name||'Someone';
+function setTurn(id){const g=N.game;if(!g||N.role!=='host')return;g.turnId=id;g.tStart=Date.now();broadcast({t:'turn',gid:g.gid,who:id});sysChat('🎙️ '+pname(id)+'’s turn');applyTurn(id)}
+function nextTurn(){const g=N.game;if(!g||g.phase!=='play')return;const i=g.order.indexOf(g.turnId);
+  for(let k=i+1;k<g.order.length;k++){const id=g.order[k];if(N.roster.some(p=>p.id===id)&&!N.results[id]){setTurn(id);return}}
+  for(const id of g.order){if(N.roster.some(p=>p.id===id)&&!N.results[id]){setTurn(id);return}}startWatch()}
+function leftToFinish(){const g=N.game;if(!g)return [];return g.order.filter(id=>N.roster.some(p=>p.id===id)&&!N.results[id])}
+function afterResult(id){const g=N.game;if(!g||g.phase!=='play')return;if(g.mode==='normal'){if(id===g.turnId)nextTurn()}else if(!leftToFinish().length)startWatch();else if(leftToFinish().length===1)g.tStart=Date.now()}
+function startWatch(){const g=N.game;if(!g||N.role!=='host'||g.phase!=='play')return;g.phase='watch';g.turnId=null;const list=[];
+  if(g.mode==='together'){g.ids.forEach((_,i)=>{if(g.order.some(id=>N.results[id]&&N.results[id].takes&&N.results[id].takes[i]))list.push({who:'*',i})})}
+  else for(const id of g.order){const r=N.results[id];if(!r||!r.takes)continue;r.takes.forEach((t,i)=>{if(t)list.push({who:id,i})})}
+  g.list=list;g.show=-1;broadcast({t:'watch',gid:g.gid,list});sysChat('🍿 Everyone’s done! Time for the watch party.');sfx('win');applyWatch()}
+function hostShow(k){const g=N.game;if(!g||N.role!=='host'||g.phase!=='watch')return;if(k>=g.list.length){broadcast({t:'show-end',gid:g.gid});applyShowEnd();return}broadcast({t:'show',gid:g.gid,k});applyShow(k)}
+function hostNudge(ids){for(const id of ids){if(id===N.me)onNudge();else send(N.conns.get(id),{t:'nudge'})}if(ids.length)toast('Reminder sent to '+ids.map(pname).join(', '))}
+function hostSkip(){const g=N.game;if(!g||g.phase!=='play'||!g.turnId||g.turnId===N.me)return;const id=g.turnId;send(N.conns.get(id),{t:'skipped'});sysChat(pname(id)+' was skipped');hostResult(id,{avg:0,takes:[],skipped:true})}
+setInterval(()=>{const g=N.game;if(N.role!=='host'||!g||g.phase!=='play')return;const left=leftToFinish();
+  if(g.mode==='together'){if(left.length===1&&!g.nudged[left[0]]&&Date.now()-g.tStart>30000){g.nudged[left[0]]=1;hostNudge(left)}}
+  else if(g.turnId&&!g.nudged[g.turnId]&&Date.now()-g.tStart>120000){g.nudged[g.turnId]=1;hostNudge([g.turnId])}},5000);
+function ensureG(){if(!G&&N.game)G={mode:'online',set:N.game.ids,idx:0,key:'me',takes:{},avg:{},allIds:N.game.ids,gid:N.game.gid,together:N.game.mode==='together',parts:{me:null},pick:{},spect:true}}
+function clipsReady(){return N.role==='host'||!Object.keys(N.incoming||{}).length}
+function applyTurn(id){const g=N.game;if(!g)return;g.turnId=id;
+  if(id===N.me){if(clipsReady()&&(!G||G.gid!==g.gid)){netStatus('playing');sfx('req');toast('🎙️ It’s your turn!');beginOnline()}return}
+  if(cur()==='wait')renderWait();else if(cur()==='lobby'&&clipsReady()&&!(G&&G.gid===g.gid))show('wait')}
+function applyWatch(){const g=N.game;if(!g)return;if(G&&G.gid===g.gid&&!N.results[N.me]&&cur()==='game'){autoFinish();return}if(cur()==='wait'||cur()==='lobby'||cur()==='game')show('wait');else if(cur()==='wait')renderWait()}
+async function autoFinish(){if(S.recording)await finishRecording();for(let k=0;k<100&&S.busy;k++)await sleep(50);if(G&&cur()==='game'){toast('The host started the watch party');finishTurn()}}
+function applyShow(k){const g=N.game;if(!g)return;g.show=k;const it=g.list[k];if(!it){applyShowEnd();return}ensureG();
+  if(cur()!=='wait')show('wait');else renderWait();const clip=clipById(g.ids[it.i]);if(!clip)return;
+  if(it.who==='*'){openTogether(clip,g.order.map(id=>N.results[id]&&N.results[id].takes&&N.results[id].takes[it.i]),'Clip '+(it.i+1)+' · everyone together')}
+  else{const r=N.results[it.who],tk=r&&r.takes&&r.takes[it.i];if(!tk)return;openRewatch(tk,clip,pname(it.who)+(it.who===N.me?' (you)':'')+' · clip '+(it.i+1),it.who!==N.me?it.who:null)}
+  RW.show=true;$('#rwClose').hidden=true;const last=k>=g.list.length-1;
+  $('#rwShow').innerHTML=`<span class="muted">${k+1} of ${g.list.length}</span>`+(N.role==='host'?`<button class="hi" id="rwNext">${last?'Show the results 🏆':'Next ▶'}</button>`:`<span class="muted">· give stars, the host picks what’s next</span>`);$('#rwShow').hidden=false}
+function applyShowEnd(){const g=N.game;if(!g)return;g.phase='done';closeRw(true);ensureG();showFinal()}
+function onNudge(){sfx('req');const g=N.game;toast(g&&g.mode==='together'?'⏰ Everyone’s waiting for you! Press Finish ✓ when your lines are done.':'⏰ Everyone’s waiting! Record your clips, then press Finish ✓.');const b=$('#gNext');b.classList.add('nudge');setTimeout(()=>{if(cur()!=='game')b.classList.remove('nudge')},10000)}
+/* waiting screen: whose turn it is, who's still voicing, and the watch party lobby */
+function renderWait(){const box=$('#waitBox');const g=N.game;if(!g){box.innerHTML='<p class="muted">Waiting…</p>';return}const host=N.role==='host';
+  const st={loading:'getting the clips…',waiting:'waiting',playing:'watching the clip',recording:'recording… 🎙️',done:'done ✓'};
+  const chip=id=>{const p=N.roster.find(q=>q.id===id);if(!p)return '';const done=!!N.results[id],now=g.phase==='play'&&(g.mode==='normal'?id===g.turnId:!done);return `<span class="o${now?' now':''}${done?' done':''}">${charSVG(p.char,p.img)}<span>${esc(p.name)}${id===N.me?' (you)':''}</span><span class="k">${done?'✓':now?'🎙️':''}</span></span>`};
+  let h='';
+  if(g.phase==='watch'){h=`<h2 class="wtitle">🍿 Watch party</h2><p class="wstate">${g.show<0?(host?'Everyone’s done! Start the show when you’re ready.':'Everyone’s done! The host is starting the show…'):'Watching the takes together. Give stars!'}</p>`+(host&&g.show<0?`<div class="row2" style="justify-content:center;margin-top:16px"><button class="hi" id="wShow" style="min-height:54px;font-size:20px">▶ Start the show</button><button id="wSkipShow">Skip to results</button></div>`:'')}
+  else if(g.mode==='together'){const left=leftToFinish();h=`<h2 class="wtitle">${left.length?'Waiting for everyone to finish':'Everyone’s done!'}</h2><p class="wstate">${left.length?esc(left.map(pname).join(', '))+(left.length>1?' are':' is')+' still voicing. They need to press <b>Finish ✓</b>.':''}</p>`
+    +(host&&left.length?`<div class="row2" style="justify-content:center;margin-top:14px"><button id="wNudge">🔔 Remind them</button><button id="wForce">Start the watch party now</button></div>`:'')}
+  else{const id=g.turnId,p=N.roster.find(q=>q.id===id);const i=g.order.indexOf(id);const nxt=g.order.slice(i+1).find(x=>N.roster.some(q=>q.id===x)&&!N.results[x]);
+    h=p?`<div class="wbig${p.status==='recording'?' talk':''}">${charSVG(p.char,p.img)}</div><h2 class="wtitle"><b>${esc(p.name)}</b>’s turn</h2><p class="wstate">${esc(st[p.status]||'playing')}</p>${nxt===N.me?'<span class="wnext">You’re up next. Get ready!</span>':''}`:'<h2 class="wtitle">Getting the next turn ready…</h2>';
+    if(host&&p&&id!==N.me)h+=`<div class="row2" style="justify-content:center;margin-top:14px"><button id="wNudge">🔔 Remind ${esc(p.name)}</button><button id="wSkip">Skip turn</button></div>`}
+  box.innerHTML=h+`<div class="order">${g.order.map(chip).join('')}</div><p class="hint">💬 Chat while you wait. Takes are shown to everyone at the end.</p>`}
+$('#waitBox').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||N.role!=='host'||!N.game)return;const g=N.game;
+  if(b.id==='wShow')hostShow(0);else if(b.id==='wSkipShow')hostShow(g.list.length);
+  else if(b.id==='wNudge')hostNudge(g.mode==='together'?leftToFinish():[g.turnId]);
+  else if(b.id==='wSkip'){if(confirm2(b,'Skip? Click again'))hostSkip()}
+  else if(b.id==='wForce'){if(confirm2(b,'Sure? Click again')){for(const id of leftToFinish())if(id!==N.me)send(N.conns.get(id),{t:'nudge'});startWatch()}}});
 const cleanParts=a=>Array.isArray(a)?a.slice(0,20).map(x=>({win:x&&x.win===null?null:(cleanWin(x&&x.win)||[]),label:String(x&&x.label||'').slice(0,80)})):null;
 function beginOnline(){const mine=N.game.parts?cleanParts(N.game.parts[N.me]):null;G={mode:'online',set:N.game.ids,idx:0,key:'me',takes:{},avg:{},allIds:N.game.ids,gid:N.game.gid,together:N.game.mode==='together',parts:{me:mine},pick:{}};show('game');renderGame();showPass()}
-function hostToLobby(){if(N.role!=='host')return;N.game=null;N.results={};N.ratings={};N.rsum={};N.mine={};N.roster.forEach(p=>{p.status='lobby';p.avg=null});broadcast({t:'lobby'});G=null;sendRoster();show('lobby')}
+function hostToLobby(){if(N.role!=='host')return;closeRw(true);N.game=null;N.results={};N.ratings={};N.rsum={};N.mine={};N.roster.forEach(p=>{p.status='lobby';p.avg=null});broadcast({t:'lobby'});G=null;sendRoster();show('lobby')}
 async function joinRoom(raw){const code=String(raw||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length<4){netMsg('Type the room code');return}
   if(N.role||N.connecting)return;N.connecting=true;N.code=code;const seq=++N.joinSeq;netMsg('Connecting…');
   let settled=false,directFailed=false,relayFailed=false,noRoom=false,relayStarted=false;
@@ -1198,7 +1296,7 @@ async function guestHandle(d){if(!d||typeof d!=='object')return;
   if(d.t==='req-result'){const nm=String(d.name||'');const sg=N.mySug.find(x=>x.name===nm&&x.status==='waiting');if(sg)sg.status=d.ok?'accepted':'declined';toast(d.ok?'The host accepted “'+nm+'”!':'The host passed on “'+nm+'”');sfx(d.ok?'good':'unpick');if(cur()==='lobby')renderLobby();return}
   if(d.t==='start'){if(S.recording)await finishRecording();for(let k=0;k<200&&S.busy;k++)await sleep(50);
     const metas=Array.isArray(d.clips)?d.clips.filter(m=>m&&m.id):[];const pp=d.parts&&typeof d.parts==='object'?d.parts:null;
-    N.game={gid:String(d.gid),ids:metas.map(m=>String(m.id)),metas,mode:d.mode==='together'?'together':'normal',parts:pp&&Array.isArray(pp[N.me])?{[N.me]:pp[N.me]}:null};N.results={};N.ratings={};N.rsum={};N.mine={};N.incoming={};G=null;
+    N.game={gid:String(d.gid),ids:metas.map(m=>String(m.id)),metas,mode:d.mode==='together'?'together':'normal',parts:pp&&Array.isArray(pp[N.me])?{[N.me]:pp[N.me]}:null,order:Array.isArray(d.order)?d.order.slice(0,20).map(String):[],phase:'play',turnId:null,list:[],show:-1};N.results={};N.ratings={};N.rsum={};N.mine={};N.incoming={};G=null;
     for(const m of metas){const id=String(m.id),mid=String(m.mid||m.id);const have=clipById(id);
       if(have){if(have.remote)Object.assign(have,{cues:cleanCues(m.cues),start:+m.start||0,end:m.end==null?null:+m.end});continue}
       const same=S.clips.find(x=>mk(x)===mid&&x.blob);if(same){addRemoteClip(m,same.blob,same.url);continue}
@@ -1209,8 +1307,18 @@ async function guestHandle(d){if(!d||typeof d!=='object')return;
     if(inc.got>=inc.n){const blob=new Blob(inc.parts,{type:inc.type||'video/mp4'});let url=null;for(const m of inc.metas)url=addRemoteClip(m,blob,url).url;delete N.incoming[d.id];checkReady()}else if(cur()==='lobby')renderLobby();return}
   if(d.t==='result'){if(!N.game||d.gid!==N.game.gid)return;const takes=[];for(const t of (d.takes||[]))takes.push(t?{clipId:String(t.clipId),res:t.res||{},lead:+t.lead||0,audio:await abOf(t.audio),mime:String(t.mime||''),win:cleanWin(t.win),label:t.label?String(t.label).slice(0,60):null}:null);N.results[String(d.from)]={avg:+d.avg||0,takes};onNetChange();return}
   if(d.t==='ratings'){if(!N.game||d.gid!==N.game.gid)return;const sum={};if(d.sum&&typeof d.sum==='object')for(const [k,v] of Object.entries(d.sum)){if(v&&isFinite(v.avg)&&isFinite(v.n))sum[String(k)]={avg:+v.avg,n:+v.n}}N.rsum=sum;onRatings();return}
-  if(d.t==='lobby'){N.game=null;N.results={};N.ratings={};N.rsum={};N.mine={};G=null;show('lobby');return}}
-function checkReady(){if(N.role!=='guest'||!N.game)return;const left=Object.keys(N.incoming).length;if(cur()==='lobby')renderLobby();if(!left&&!G){netStatus('playing');beginOnline()}}
+  if(d.t==='lobby'){closeRw(true);N.game=null;N.results={};N.ratings={};N.rsum={};N.mine={};G=null;show('lobby');return}
+  if(d.t==='turn'){if(!N.game||d.gid!==N.game.gid)return;applyTurn(String(d.who));return}
+  if(d.t==='watch'){if(!N.game||d.gid!==N.game.gid)return;N.game.phase='watch';N.game.list=Array.isArray(d.list)?d.list.slice(0,400).map(x=>({who:String(x&&x.who),i:Math.max(0,Math.min(19,+(x&&x.i)||0))})):[];N.game.show=-1;N.game.turnId=null;applyWatch();return}
+  if(d.t==='show'){if(!N.game||d.gid!==N.game.gid||N.game.phase!=='watch')return;applyShow(Math.max(0,+d.k||0));return}
+  if(d.t==='show-end'){if(!N.game||d.gid!==N.game.gid)return;applyShowEnd();return}
+  if(d.t==='nudge'){onNudge();return}
+  if(d.t==='skipped'){if(S.recording)await finishRecording();toast('The host skipped your turn');G=null;show('wait');return}
+  if(d.t==='chat'){addChat({from:String(d.from||''),name:String(d.name||'').slice(0,20),text:String(d.text||'').slice(0,200),sys:!!d.sys});return}
+  if(d.t==='chat-log'){N.chat=[];(Array.isArray(d.log)?d.log.slice(-40):[]).forEach(m=>N.chat.push({from:String(m.from||''),name:String(m.name||'').slice(0,20),text:String(m.text||'').slice(0,200),sys:!!m.sys}));renderChat();return}}
+function checkReady(){if(N.role!=='guest'||!N.game)return;const left=Object.keys(N.incoming).length;if(cur()==='lobby')renderLobby();if(left||(G&&G.gid===N.game.gid))return;
+  const g=N.game;if(g.phase!=='play'){show('wait');return}
+  if(g.mode==='together'||g.turnId===N.me){netStatus('playing');beginOnline()}else{netStatus('waiting');show('wait')}}
 function netStatus(s){if(N.role==='host'){const p=N.roster.find(q=>q.id===N.me);if(p&&p.status!=='done'){p.status=s;sendRoster()}}else if(N.role==='guest')send(N.hostConn,{t:'status',status:s})}
 async function netSubmitTurn(){if(!N.game||!G)return;const takes=[];for(const t of myTakes().slice(0,G.set.length))takes.push(t?{clipId:t.clipId,res:t.res,lead:t.lead,audio:await t.blob.arrayBuffer(),mime:t.mime,win:t.win||null,label:t.label||null}:null);
   while(takes.length<G.set.length)takes.push(null);
@@ -1218,8 +1326,29 @@ async function netSubmitTurn(){if(!N.game||!G)return;const takes=[];for(const t 
   if(N.role==='host')hostResult(N.me,{avg:G.avgMe,takes:takes.map((t,i)=>t&&{...t,buf:mine.takes[i]&&mine.takes[i].buf})});
   else{N.results[N.me]=mine;send(N.hostConn,{t:'submit',gid:N.game.gid,avg:G.avgMe,takes});onNetChange()}}
 function leaveRoom(){clearTimeout(N.timer);N.joinSeq++;relayCleanup();if(SV.sock&&(N.role||N.connecting)){try{SV.sock.emit('leave')}catch(_){}}for(const c of SV.conns.values())c.open=false;SV.conns.clear();if(SV.hostConn){SV.hostConn.open=false;SV.hostConn=null}try{N.peer&&N.peer.destroy()}catch(_){}
-  Object.assign(N,{role:null,peer:null,code:'',me:'',hostConn:null,roster:[],game:null,results:{},incoming:{},connecting:false,playlist:[],requests:[],up:{},mySug:[],catalog:null});N.conns=new Map();if(PK.resolve&&!$('#pick').hidden)closePick(null);
+  Object.assign(N,{role:null,peer:null,code:'',me:'',hostConn:null,roster:[],game:null,results:{},incoming:{},connecting:false,playlist:[],requests:[],up:{},mySug:[],catalog:null,chat:[]});N.conns=new Map();closeRw(true);setChatOpen(false);showChat();if(PK.resolve&&!$('#pick').hidden)closePick(null);
   if(G&&G.mode==='online')G=null;S.clips.filter(c=>c.remote).forEach(c=>{URL.revokeObjectURL(c.url);if(!S.clips.some(x=>!x.remote&&mk(x)===mk(c)))anCache.delete(mk(c))});S.clips=S.clips.filter(c=>!c.remote)}
+/* ---------- room chat (messages go through the host) ---------- */
+const chatSeen={};let chatOpen=false,chatUnread=0,peekT=null;
+function showChat(){$('#chat').hidden=!N.role}
+function hostChat(from,text){text=String(text||'').replace(/\s+/g,' ').trim().slice(0,200);if(!text||N.role!=='host')return;const now=Date.now();if(now-(chatSeen[from]||0)<150)return;chatSeen[from]=now;
+  const m={from,name:pname(from),text};broadcast({t:'chat',...m});addChat(m)}
+function sysChat(text){if(N.role!=='host')return;const m={sys:true,text:String(text).slice(0,200)};broadcast({t:'chat',...m});addChat(m)}
+function chatSend(text){text=String(text||'').trim();if(!text||!N.role)return;if(N.role==='host')hostChat(N.me,text);else send(N.hostConn,{t:'chat',text:text.slice(0,200)})}
+const isEmo=t=>t.length<=12&&/\p{Extended_Pictographic}/u.test(t)&&!/[\p{L}\p{N}]/u.test(t);
+function addChat(m){N.chat.push(m);if(N.chat.length>120)N.chat.splice(0,N.chat.length-120);const mine=m.from===N.me;
+  if(isEmo(m.text)&&!m.sys){const f=document.createElement('div');f.className='floaty';f.textContent=m.text;f.style.left=(15+Math.random()*70)+'vw';document.body.appendChild(f);setTimeout(()=>f.remove(),2900)}
+  if(chatOpen)renderChat();else if(!mine){chatUnread++;const bd=$('#chatBadge');bd.textContent=chatUnread>9?'9+':chatUnread;bd.hidden=false;
+    if(!m.sys||/turn|done|joined/.test(m.text)){const pk=$('#chatPeek');pk.innerHTML=m.sys?esc(m.text):`<b>${esc(m.name)}:</b> ${esc(m.text)}`;pk.hidden=false;clearTimeout(peekT);peekT=setTimeout(()=>pk.hidden=true,3500)}}
+  if(!mine&&!m.sys)sfx('hover')}
+function renderChat(){const log=$('#chatLog');if(!log)return;log.innerHTML=N.chat.length?N.chat.map(m=>m.sys?`<div class="cm sys">${esc(m.text)}</div>`:`<div class="cm${m.from===N.me?' me':''}${isEmo(m.text)?' big':''}"><b>${esc(m.name)}</b>${esc(m.text)}</div>`).join(''):'<div class="cm sys">Say hi! Messages go to everyone in the room.</div>';log.scrollTop=log.scrollHeight}
+function setChatOpen(o){chatOpen=o;$('#chatBox').hidden=!o;$('#chatBtn').setAttribute('aria-expanded',String(o));if(o){chatUnread=0;$('#chatBadge').hidden=true;$('#chatPeek').hidden=true;renderChat();setTimeout(()=>$('#chatIn').focus(),30)}}
+$('#chatBtn').onclick=()=>setChatOpen(!chatOpen);$('#chatX').onclick=()=>setChatOpen(false);
+$('#chatPeek').onclick=()=>setChatOpen(true);
+$('#chatForm').addEventListener('submit',ev=>{ev.preventDefault();const i=$('#chatIn');chatSend(i.value);i.value=''});
+$('.chatq').addEventListener('click',ev=>{const b=ev.target.closest('[data-emo]');if(b)chatSend(b.dataset.emo)});
+$('#chatIn').addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Escape')setChatOpen(false)});
+
 /* ---------- clip requests: anyone can suggest a clip, the host accepts or passes ---------- */
 async function suggestClip(){if(N.role!=='guest')return;N.catalog=null;send(N.hostConn,{t:'catalog?'});
   const r=await pickClips({title:'Suggest clips',hint:'Pick from the host’s clips, or send one of your own. The host decides. (Up to 3.)',max:3,allowEdit:true,allowAdd:true,
@@ -1319,7 +1448,7 @@ $('#bSnd').onclick=()=>{S.settings.sound=S.settings.sound===false;saveLocal();sh
 $('#bCopy').onclick=async()=>{const txt='Join my Voicer Party room! Open Voicer Party, press Play online, then type the code: '+N.code;try{await navigator.clipboard.writeText(txt);toast('Invite copied. Paste it to your friends.')}catch(e){toast('Code: '+N.code)}};
 $('#sK2').addEventListener('input',ev=>{S.settings.k=+ev.target.value||3;saveLocal()});
 $('#bLeave').onclick=()=>{if(S.busy)return;leaveRoom();show('menu')};
-$('#rwPlay').onclick=playRw;$('#rwClose').onclick=closeRw;$('#rw').addEventListener('click',ev=>{if(ev.target.id==='rw')closeRw()});
+$('#rwPlay').onclick=playRw;$('#rwClose').onclick=()=>closeRw();$('#rwShow').addEventListener('click',ev=>{if(ev.target.closest('#rwNext')&&N.game)hostShow(N.game.show+1)});$('#rw').addEventListener('click',ev=>{if(ev.target.id==='rw')closeRw()});
 document.addEventListener('keydown',ev=>{if(ev.key!=='Escape')return;if(!$('#rw').hidden)closeRw();else if(!$('#pick').hidden)closePick(null)});
 $('#gHear').onclick=()=>{if((!v.paused||dub)&&!S.recording){const wd=!!dub;stopPlayback();if(wd)afterDub();return}hearClip()};
 $('#gRec').onclick=()=>{if(S.recording){finishRecording();return}record()};
@@ -1346,7 +1475,7 @@ dbAll().then(async rows=>{rows.sort((a,b)=>(a.order||0)-(b.order||0));const medi
   for(const r of rows){const m=r.mid||r.id,blob=r.blob||media[m];if(!blob)continue;if(!urls[m])urls[m]=URL.createObjectURL(blob);S.clips.push({...r,mid:m,blob,holder:!!r.blob,cues:Array.isArray(r.cues)?r.cues:[],url:urls[m],on:r.on!==false})}
   for(const c of S.clips)if(!c.thumb||!c.dur){await makeThumb(c);dbPut(c)}
   if(cur()==='menu')renderMenu()});
-window.__VT={analyzeBuffer,scoreTake,scoreWin,decode,SCORE_CAL,snapCues,wordsToLines,capProgress,parseSubs,assignParts,guessSpeakers,splitLines,duplicateClip,speakersOf};window.__VP=S;window.__VN=N;window.__SV=SV;window.__VG=()=>G;window.__VL=()=>live.length;
+window.__VW=()=>N.game;window.__VT={capPick,analyzeBuffer,scoreTake,scoreWin,decode,SCORE_CAL,snapCues,wordsToLines,capProgress,parseSubs,assignParts,guessSpeakers,splitLines,duplicateClip,speakersOf};window.__VP=S;window.__VN=N;window.__SV=SV;window.__VG=()=>G;window.__VL=()=>live.length;
 }
 </script>
 </body>
