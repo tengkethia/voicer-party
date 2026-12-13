@@ -848,7 +848,9 @@ async function dubOn(el,c,takes,extraDest,opt={}){takes=(Array.isArray(takes)?ta
   if(music){el.muted=false;el.volume=1;const an=await analyzeClip(c);const r=ROUTE.get(el);r.side.gain.value=an&&an.chans>=2?0.9:0}
   else if(roles&&!vo&&routeEl(el)){el.muted=false;el.volume=1}else el.muted=true;
   const pbs=await Promise.all(ok.map(playBuf));
-  const srcs=ok.map((tk,i)=>{const src=ac.createBufferSource();src.buffer=pbs[i]||tk.buf;const g=ac.createGain();const on=!tk.win||inWin(tk.win,s);g.gain.value=on?1:0;src.connect(g);g.connect(ac.destination);if(extraDest)g.connect(extraDest);return {src,g,win:tk.win||null,tk,on}});
+  const cueS=cuesIn(c).filter(q=>q.t).map(q=>q.s).sort((a,b)=>a-b);
+  const ext=w=>w?w.map(([a,b])=>{const nx=cueS.find(x=>x>b+0.05);return [a-0.15,Math.max(b,Math.min(b+0.9,nx!=null?nx-0.05:b+0.9,e))]}):null;
+  const srcs=ok.map((tk,i)=>{const src=ac.createBufferSource();src.buffer=pbs[i]||tk.buf;const g=ac.createGain();const tw=ext(tk.win);const on=!tw||inWin(tw,s);g.gain.value=on?1:0;src.connect(g);g.connect(ac.destination);if(extraDest)g.connect(extraDest);return {src,g,win:tw,tk,on}});
   const mix={srcs,el,roles:music||(roles&&(vo||!!ROUTE.get(el))),extra:extraDest,voiceOnly:vo,music,lines:cuesIn(c).filter(q=>q.t).map(q=>[q.s,q.e])};
   if(mix.roles&&!vo&&extraDest&&ROUTE.get(el)){ROUTE.get(el).g.connect(extraDest);if(music)ROUTE.get(el).mg.connect(extraDest)}
   setElGain(el,1,true);mixTick(mix,s);
@@ -1376,8 +1378,8 @@ async function hostHandle(conn,d){if(N.role!=='host'||!d||typeof d!=='object')re
   if(d.t==='status'){const p=N.roster.find(q=>q.id===id);if(p&&p.status!=='done'){p.status=String(d.status);sendRoster()}return}
   if(d.t==='rate'&&N.game&&d.gid===N.game.gid){hostRate(id,String(d.to),d.stars);return}
   if(d.t==='need-result'&&N.game&&d.gid===N.game.gid){const c=N.conns.get(id);for(const w of (Array.isArray(d.ids)?d.ids.slice(0,16):[])){const k=String(w),r=N.results[k];if(r&&r.takes)send(c,{t:'result',from:k,gid:N.game.gid,avg:r.avg,takes:wireTakes(r.takes)})}return}
-  if(d.t==='submit'&&N.game&&d.gid===N.game.gid){const takes=[];for(const t of (d.takes||[]))takes.push(t?{clipId:String(t.clipId),res:t.res||{},lead:+t.lead||0,audio:await abOf(t.audio),mime:String(t.mime||''),win:cleanWin(t.win),label:t.label?String(t.label).slice(0,60):null}:null);hostResult(id,{avg:+d.avg||0,takes});send(N.conns.get(id),{t:'got',gid:N.game.gid})}}
-const wireTakes=a=>(a||[]).map(t=>t&&{clipId:t.clipId,res:t.res,lead:t.lead,audio:t.audio,mime:t.mime,win:t.win||null,label:t.label||null});
+  if(d.t==='submit'&&N.game&&d.gid===N.game.gid){const takes=[];for(const t of (d.takes||[]))takes.push(t?{clipId:String(t.clipId),res:t.res||{},lead:+t.lead||0,sync:Math.max(-2,Math.min(2,+t.sync||0)),fx:FX[t.fx]?t.fx:'none',audio:await abOf(t.audio),mime:String(t.mime||''),win:cleanWin(t.win),label:t.label?String(t.label).slice(0,60):null}:null);hostResult(id,{avg:+d.avg||0,takes});send(N.conns.get(id),{t:'got',gid:N.game.gid})}}
+const wireTakes=a=>(a||[]).map(t=>t&&{clipId:t.clipId,res:t.res,lead:t.lead,sync:t.sync||0,fx:t.fx||'none',audio:t.audio,mime:t.mime,win:t.win||null,label:t.label||null});
 function hostResult(id,r){if(!N.game||N.results[id])return;N.results[id]=r;const p=N.roster.find(q=>q.id===id);if(p){p.status='done';p.avg=r.avg}
   broadcast({t:'result',from:id,gid:N.game.gid,avg:r.avg,takes:wireTakes(r.takes)});sendRoster();
   if(!r.skipped)sysChat('✓ '+pname(id)+' finished');afterResult(id);lateResult(id)}
@@ -1543,7 +1545,7 @@ async function guestHandle(d){if(!d||typeof d!=='object')return;
     if(inc.got>=inc.n){const blob=new Blob(inc.parts,{type:inc.type||'video/mp4'});let url=null;for(const m of inc.metas)url=addRemoteClip(m,blob,url).url;delete N.incoming[d.id];checkReady()}else if(cur()==='lobby')renderLobby();return}
   if(d.t==='got'){if(N.game&&d.gid===N.game.gid&&SUB.gid===d.gid){subStop();subState('Sent ✓ The host has your takes.')}return}
   if(d.t==='result'){if(!N.game||d.gid!==N.game.gid)return;const from=String(d.from);const had=!!(N.results[from]&&(N.results[from].takes||[]).some(Boolean));
-    const takes=[];for(const t of (d.takes||[]))takes.push(t?{clipId:String(t.clipId),res:t.res||{},lead:+t.lead||0,audio:await abOf(t.audio),mime:String(t.mime||''),win:cleanWin(t.win),label:t.label?String(t.label).slice(0,60):null}:null);
+    const takes=[];for(const t of (d.takes||[]))takes.push(t?{clipId:String(t.clipId),res:t.res||{},lead:+t.lead||0,sync:Math.max(-2,Math.min(2,+t.sync||0)),fx:FX[t.fx]?t.fx:'none',audio:await abOf(t.audio),mime:String(t.mime||''),win:cleanWin(t.win),label:t.label?String(t.label).slice(0,60):null}:null);
     if(had&&!takes.some(Boolean))return;N.results[from]={avg:+d.avg||0,takes};onNetChange();
     if(!had&&takes.some(Boolean)&&N.game.phase==='watch'&&N.game.show>=0&&RW.show)applyShow(N.game.show);
     return}
@@ -1576,7 +1578,7 @@ function subSend(){if(SUB.t){clearTimeout(SUB.t);SUB.t=null}
   SUB.tries++;send(N.hostConn,SUB.msg);
   subState(SUB.tries<3?'Sending your takes to the host…':'Still trying to reach the host — keep this open. (try '+SUB.tries+')');
   if(SUB.tries<60)SUB.t=setTimeout(subSend,SUB.tries<6?4000:15000)}
-async function netSubmitTurn(){if(!N.game||!G)return;const takes=[];for(const t of myTakes().slice(0,G.set.length))takes.push(t?{clipId:t.clipId,res:t.res,lead:t.lead,audio:await t.blob.arrayBuffer(),mime:t.mime,win:t.win||null,label:t.label||null}:null);
+async function netSubmitTurn(){if(!N.game||!G)return;const takes=[];for(const t of myTakes().slice(0,G.set.length))takes.push(t?{clipId:t.clipId,res:t.res,lead:t.lead,sync:t.sync||0,fx:t.fx||'none',audio:await t.blob.arrayBuffer(),mime:t.mime,win:t.win||null,label:t.label||null}:null);
   while(takes.length<G.set.length)takes.push(null);
   const mine={avg:G.avgMe,takes:myTakes().map(t=>t&&{...t})};
   if(N.role==='host')hostResult(N.me,{avg:G.avgMe,takes:takes.map((t,i)=>t&&{...t,buf:mine.takes[i]&&mine.takes[i].buf})});
