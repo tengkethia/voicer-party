@@ -836,7 +836,14 @@ async function playBuf(tk){if(!tk||!tk.buf)return null;const fx=FX[tk.fx]?tk.fx:
 /* play one or more takes over the muted video; takes for one character only sound during that character's lines */
 async function dubOn(el,c,takes,extraDest,opt={}){takes=(Array.isArray(takes)?takes:[takes]).filter(Boolean);if(!takes.length||!c)return null;
   for(const tk of takes){if(!tk.buf&&tk.audio){try{const base=Object.getPrototypeOf(tk);const buf=await getAC().decodeAudioData(tk.audio.slice(0));tk.buf=buf;if(base&&base!==Object.prototype&&!base.buf)base.buf=buf}catch(e){}}}
-  const ok=takes.filter(t=>t.buf);if(!ok.length)return null;
+  const ok=takes.filter(t=>t.buf);
+  /* a recording that is silent usually means that person’s microphone was muted or not picked up */
+  if(!isLocalG())for(const t of ok){if(!t.who||t.who===N.me||t._quietChecked)continue;t._quietChecked=true;
+    let pk=0;for(let c=0;c<t.buf.numberOfChannels;c++){const d=t.buf.getChannelData(c);for(let i=0;i<d.length;i+=8){const v=Math.abs(d[i]);if(v>pk)pk=v}}
+    if(pk<0.01)toast('⚠️ '+keyName(String(t.who))+'’s recording has no sound. Check their microphone.')}
+  const lost=isLocalG()?[]:takes.filter(t=>!t.buf&&t.who&&t.who!==N.me);
+  if(lost.length){const names=[...new Set(lost.map(t=>keyName(String(t.who))))].join(', ');toast('Couldn’t load '+names+'’s voice. Asking the host to send it again…');if(N.role==='guest'){N.askT=0;askMissing()}}
+  if(!ok.length)return null;
   const [s,e]=segOf(c);const ac=getAC();await seekTo(el,s);const roles=ok.some(t=>t.win);const sound=opt.sound||(opt.voiceOnly?'voice':'clip');const vo=sound==='voice';let music=sound==='music'&&!!routeEl(el);
   if(music){el.muted=false;el.volume=1;const an=await analyzeClip(c);const r=ROUTE.get(el);r.side.gain.value=an&&an.chans>=2?0.9:0}
   else if(roles&&!vo&&routeEl(el)){el.muted=false;el.volume=1}else el.muted=true;
@@ -1099,9 +1106,9 @@ function showResults(){const takes=myTakes();const avg=G.mode==='local'?G.avg[G.
   $('#resBox').innerHTML=`<h2>Results</h2><div class="who">${charSVG(ch)}<span>${esc(name)}</span></div><p class="pct">${fmt(avg)}%</p><p class="quip">${esc(quip(avg))}</p>
   ${whole.length?`<div class="together">${whole.map(x=>`<button class="hi" data-rw="${x.i}">▶ Watch clip ${x.i+1} whole</button>`).join('')}</div><p class="hint">${G.together?'Your lines play in the full clip. Everyone’s voices together come in the watch party.':'Your lines play in the full clip.'}</p>`:''}
   <div class="rlist">${G.set.map((id,i)=>{const c=clipById(id),t=takes[i];const pp=winAt(i),idle=!!pp&&!pp.win.length;return `<div class="rrow"><img alt="" src="${esc(thumbOf(c))}"><span class="sc">${idle?'Sat out':'Score: '+fmt(t&&t.res?t.res.overall:0)+'%'}${t&&t.label?'<br><span class="muted" style="color:#dfe3ff">as '+esc(t.label)+'</span>':''}</span><canvas data-ri="${i}"></canvas>${t&&t.buf?`<span style="display:flex;gap:6px;flex-wrap:wrap"><button class="sm" data-pv="${i}" aria-label="Rewatch take ${i+1}">▶ Rewatch</button><button class="sm" data-pvo="${i}" aria-label="Voice only, take ${i+1}">🎙️ Voice only</button></span>`:'<span></span>'}</div>`}).join('')}</div>
-  <p class="hint" id="subState" hidden></p>
+  <p class="hint" id="subState" hidden></p><p class="hint" id="finWait" style="font-size:16px"></p>
   <div class="foot">${nextBtn}</div>`;
-  show('results');subState(SUB.state);
+  show('results');subState(SUB.state);renderFinWait();
   G.set.forEach((id,i)=>{const c=clipById(id),t=takes[i],cv=document.querySelector(`#resBox canvas[data-ri="${i}"]`);if(!c||!cv)return;const [s,e]=segOf(c);analyzeClip(c).then(an=>setWave(cv,{an,t0:s,t1:e,rec:t&&t.an,recStart:s,lead:t?t.lead:0,msg:'No audio'}))});
   $('#resBox').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;
     if(b.dataset.rw!=null){const x=whole.find(y=>y.i===+b.dataset.rw);if(x){const c=groupClip(x.gr,G.set);if(c)openTogether(c,stitch(x.gr,G.set,takes),name+' · clip '+(x.i+1)+' · whole clip')}return}
@@ -1125,6 +1132,10 @@ function showFinal(){
   const done=rows.filter(r=>r.avg!=null);const team=done.length?done.reduce((a,r)=>a+r.avg,0)/done.length:0;
   if(doneAll&&rows.length&&G&&!G._party){G._party=true;sfx('win');confetti()}
   const topV=rows.length?(multi?rows[0].total:rows[0].pts):null;const tops=rows.filter(r=>(multi?r.total:r.pts)===topV&&r.avg!=null);const funny=rows.find(r=>r.bonus);
+  const need=isOn&&N.game&&N.game.phase==='done'?rows.filter(r=>!r.me&&r.takes&&r.takes.some(Boolean)&&!N.mine[r.id]):[];
+  if(need.length){$('#finBox').innerHTML=`<h2>Rate the voices</h2><p class="quip" style="font-size:18px">Give each person a star rating to see the final results.</p>
+    <div class="rlist">${need.map(r=>`<div class="frow"><span class="nm">${charSVG(r.char,r.img)} ${esc(r.name)}</span>${starsHTML(r.id)}</div>`).join('')}</div>
+    <p class="hint">${need.length} left to rate</p>`;show('final');return}
   $('#finBox').innerHTML=`${multi?`<div style="text-align:center;margin-top:16px"><span class="roundtag">Round ${RD.round} of ${RD.rounds}</span></div>`:''}<h2>${!doneAll?'Scores so far':multi&&!lastRound?'Leaderboard':'Final results'}</h2>
   ${doneAll&&multi&&lastRound&&tops.length?`<p class="champ">🏆 ${esc(tops.map(r=>r.name).join(' & '))} ${tops.length>1?'are the champions':'is the champion'}!</p>`:''}
   ${funny?`<p class="fav" style="font-size:16px">😂 Crowd’s favourite take: <b>${esc(funny.name)}</b> (+5)</p>`:''}
@@ -1236,7 +1247,10 @@ function broadcast(msg){for(const c of N.conns.values())send(c,msg)}
 async function abOf(x){if(x instanceof ArrayBuffer)return x;if(ArrayBuffer.isView(x))return x.buffer.slice(x.byteOffset,x.byteOffset+x.byteLength);if(x instanceof Blob)return await x.arrayBuffer();return null}
 const cleanRoster=r=>Array.isArray(r)?r.map(p=>({id:String(p.id),name:String(p.name||'Player').slice(0,20),img:okImg(p.img)?p.img:null,char:okImg(p.img)?'custom':normChar(+p.char||0),status:String(p.status||''),avg:p.avg==null?null:+p.avg})):[];
 function netMsg(t){const el=$('#netMsg');if(el)el.textContent=t}
-function onNetChange(){const sc=cur();if(sc==='lobby')renderLobby();if(sc==='game')renderSide();if(sc==='wait')renderWait();if(sc==='final'&&G&&G.mode==='online')showFinal()}
+function onNetChange(){const sc=cur();if(sc==='lobby')renderLobby();if(sc==='game')renderSide();if(sc==='wait')renderWait();if(sc==='results')renderFinWait();if(sc==='final'&&G&&G.mode==='online')showFinal()}
+/* on your own results screen: who is still going, so “done” shows for everyone as friends finish */
+function renderFinWait(){const el=$('#finWait');if(!el||!G||G.mode!=='online'||!N.game)return;const left=leftToFinish();
+  el.textContent=left.length?'Waiting for '+left.map(pname).join(', ')+' to finish…':'Everyone’s finished ✓';el.style.color=left.length?'':'#9fffb0'}
 /* ---------- own game server (Socket.io): used when the page is opened from the Voicer Party server ---------- */
 const SV={ok:false,sock:null,cid:'c'+uid()+uid(),conns:new Map(),hostConn:null};
 function loadServerLib(){if(!/^https?:$/.test(location.protocol))return Promise.resolve(false);return new Promise(res=>{const sc=document.createElement('script');sc.src='socket.io/socket.io.js';sc.onload=()=>res(!!window.io);sc.onerror=()=>{sc.remove();res(false)};document.head.appendChild(sc)})}
@@ -1437,7 +1451,7 @@ function applyWatch(){const g=N.game;if(!g)return;if(G&&G.gid===g.gid&&!N.result
 /* if a take never reached us (a dropped message, a phone that lost signal for a second), ask the host for it
    instead of playing a clip with voices missing */
 function askMissing(){const g=N.game;if(!g||N.role!=='guest'||!N.hostConn)return;
-  const miss=(g.order||[]).filter(k=>k!==N.me&&!(N.results[k]&&(N.results[k].takes||[]).some(Boolean)));
+  const miss=(g.order||[]).filter(k=>k!==N.me&&!(N.results[k]&&(N.results[k].takes||[]).some(t=>t&&(t.audio||t.buf))));
   if(!miss.length)return;const now=Date.now();if(now-(N.askT||0)<3000)return;N.askT=now;
   send(N.hostConn,{t:'need-result',gid:g.gid,ids:miss.slice(0,16)})}
 async function autoFinish(){if(S.recording)await finishRecording();for(let k=0;k<100&&S.busy;k++)await sleep(50);if(G&&cur()==='game'){toast('The host started the watch party');finishTurn()}}
