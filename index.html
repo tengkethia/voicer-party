@@ -87,12 +87,6 @@ input,select{font:inherit;font-size:16px;color:#111;background:#f1f1f1;border:1p
 .row2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 .row2 input[type=number]{width:6.5em}
 .cues{display:grid;gap:6px;margin-top:10px}
-.cue{display:grid;grid-template-columns:5.3em 5.3em minmax(0,1fr) auto auto;gap:6px;align-items:center}
-.cue input{min-height:38px;padding:6px 8px}
-.cue .layer{grid-column:1/-1;font-size:13px;color:#ffd166;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.cue .layer select{min-height:32px}
-.cue.out{opacity:.45}
-.cue.live input[type=text]{box-shadow:0 0 0 3px var(--mag)}
-@media(max-width:600px){.cue{grid-template-columns:1fr 1fr auto auto}.cue input[type=text]{grid-column:1/-1;grid-row:1}}
 .status{font-size:14px;margin:8px 0 0;padding:8px 12px;border-radius:10px;background:rgba(255,43,214,.12);color:#ffc4f1}
 .status:empty{display:none}
 .field{display:grid;gap:4px;margin-bottom:12px}
@@ -292,8 +286,6 @@ input,select{font:inherit;font-size:16px;color:#111;background:#f1f1f1;border:1p
 body{cursor:var(--cur,auto)}
 button,summary,select,label.check,.tile,.citem,.slot,.pcard,.chip,[role=button],input[type=checkbox],input[type=range]{cursor:var(--hand,pointer)}
 button:disabled{cursor:not-allowed}input[type=text],input[type=number],input:not([type]){cursor:text}
-.cue{grid-template-columns:5.3em 5.3em 7.5em minmax(0,1fr) auto auto}
-@media(max-width:600px){.cue{grid-template-columns:1fr 1fr 1fr auto auto}.cue input[type=text]{grid-column:auto;grid-row:auto}.cue input[data-f=t]{grid-column:1/-1;grid-row:1}}
 .pcard .who{font-size:12px;color:#ffd166;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pick{position:fixed;inset:0;z-index:22;background:rgba(10,10,14,.9);display:grid;place-items:center;padding:16px;overflow:auto}
 .pickbox{max-width:980px;width:100%;max-height:calc(100vh - 32px);display:flex;flex-direction:column}
@@ -408,6 +400,59 @@ body[data-scr=menu] .brand{visibility:hidden}
   <div id="chatBox" class="panel" hidden><div class="chathead"><b>Room chat</b><button class="sm" id="chatX" aria-label="Close chat">✕</button></div><div id="chatLog" aria-live="polite"></div>
   <div class="chatq"><button class="sm" data-emo="😂" aria-label="Send 😂">😂</button><button class="sm" data-emo="👏" aria-label="Send 👏">👏</button><button class="sm" data-emo="🔥" aria-label="Send 🔥">🔥</button><button class="sm" data-emo="😮" aria-label="Send 😮">😮</button><button class="sm" data-emo="💀" aria-label="Send 💀">💀</button><button class="sm" data-emo="❤️" aria-label="Send ❤️">❤️</button><button class="sm" data-emo="👀" aria-label="Send 👀">👀</button></div><form id="chatForm" autocomplete="off"><input id="chatIn" maxlength="200" placeholder="Say something…" aria-label="Chat message"><button class="hi sm">Send</button></form></div></div>
 
+<style>
+/* ---------- sleek look ---------- */
+:root{--line:rgba(255,255,255,.09);--card:#1b1d26;--field:#12131a;--dim:#9aa0b4}
+body{background:radial-gradient(ellipse 80% 50% at 50% -10%,#232b45,transparent 70%),#0e0f15;background-attachment:fixed}
+button{background:#262938;border:1px solid var(--line);box-shadow:none;text-shadow:none;border-radius:12px;font-weight:500;transition:background .15s,border-color .15s,transform .1s}
+button:hover{filter:none;border-color:rgba(86,210,240,.55);background:#2d3142}
+button.hi,button.hi:hover{background:linear-gradient(135deg,#72e4ff,#38bde6);border-color:transparent;color:#04222c}
+button.rec,button.rec:hover{background:linear-gradient(135deg,#ff6b81,#e0304b);border-color:transparent;color:#fff}
+button.hi:hover,button.rec:hover{filter:brightness(1.08)}button:disabled:hover{filter:none;border-color:var(--line)}
+input:not([type=checkbox]):not([type=range]):not([type=radio]),select{background:var(--field);color:var(--txt);border:1px solid var(--line);border-radius:10px}
+input:hover:not([type=checkbox]):not([type=range]),select:hover{border-color:rgba(255,255,255,.2)}
+input[type=checkbox],input[type=range]{accent-color:var(--cyan)}
+input[type=number]{-moz-appearance:textfield;appearance:textfield;font-variant-numeric:tabular-nums;text-align:center}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.panel{background:rgba(24,26,35,.92);border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.citem,.castcard,.req,.cm,.pcard{background:var(--card)}
+.bezel{background:#05060a;padding:6px;border-radius:18px;border:1px solid var(--line);box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.screen{border-radius:12px}
+.wavebox{border:1px solid var(--line);border-radius:14px;box-shadow:none}
+.cues{display:grid;gap:10px;margin-top:12px}
+.cue{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.cue.sel{border-color:var(--cyan);background:#1b2632}
+.cue.out{opacity:.45}
+.cue.live{border-color:var(--mag);box-shadow:0 0 0 1px var(--mag)}
+.cue input{min-height:38px;padding:6px 10px;font-size:16px}
+.cue .who{height:38px}
+.cue .num{width:36px;min-height:36px;padding:0;border-radius:50%;font-weight:700}
+.cue.sel .num{background:var(--cyan);color:#04222c;border-color:transparent}
+.tm{display:flex;align-items:center;gap:6px;background:var(--field);border:1px solid var(--line);border-radius:10px;padding-left:10px}
+.tm:focus-within{border-color:var(--cyan)}
+.tm span{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--dim)}
+.cue .tm input[type=number]:not([type=checkbox]){width:5.2em;border:0;background:transparent;padding:6px 8px 6px 0}
+.cue .who{flex:1 1 7em}
+.cue .said{flex:1 1 100%;order:1}
+button.icon{width:38px;min-height:38px;padding:0}
+button.link{background:none;border:0;color:var(--dim);justify-self:end;min-height:30px}
+button.link:hover{background:none;color:#ff8fa3}
+.layers{display:grid;gap:10px;padding:14px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(86,210,240,.09),rgba(255,43,214,.06))}
+.lhead{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.lhead>div{flex:1 1 220px}.lhead h4{margin:0;font-size:16px}.lhead p{margin:2px 0 0;font-size:13px;color:var(--dim)}
+.stack{display:grid;gap:6px}
+.lrow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.lrow+.lrow{margin-left:14px;opacity:.85}
+.lrow .tag{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--cyan);min-width:52px}
+.ltxt{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.ltxt em{display:block;font-size:12px;color:#ff8fa3;font-style:normal;white-space:normal}
+@media(max-width:600px){
+.cue{display:grid;grid-template-columns:38px minmax(0,1fr) minmax(0,1fr) 38px}
+.cue .num{grid-area:1/1;justify-self:center}.cue .tm:nth-of-type(1){grid-area:1/2}.cue .tm:nth-of-type(2){grid-area:1/3}.cue [data-qdel]{grid-area:1/4}
+.cue [data-jump]{grid-area:2/1}.cue .who{grid-area:2/2/3/5;width:100%}.cue .said{grid-area:3/1/4/5;width:100%}
+.cue .tm{gap:4px;padding-left:8px}.cue .tm input[type=number]:not([type=checkbox]){width:100%;flex:1}
+}
+</style>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -467,7 +512,7 @@ function speakersOf(c){const s=[];for(const q of cuesIn(c))if(q.who&&!s.includes
 function winFor(c,names){const [s0,e0]=segOf(c);return cuesIn(c).filter(q=>names.includes(q.who)).map(q=>[+Math.max(s0,q.s).toFixed(3),+Math.min(e0,q.e).toFixed(3)])}
 const cleanMine=a=>Array.isArray(a)?a.slice(0,500).filter(Number.isInteger):null;
 function cleanWin(w){return Array.isArray(w)?w.slice(0,300).filter(x=>Array.isArray(x)&&isFinite(x[0])&&isFinite(x[1])&&+x[1]>+x[0]).map(x=>[+x[0],+x[1]]):null}
-const cleanCues=a=>Array.isArray(a)?a.slice(0,500).map(q=>({s:+q.s||0,e:+q.e||0,t:String(q.t||'').slice(0,300),...(q.who?{who:String(q.who).slice(0,24)}:{}),...(q.layer==='front'||q.layer==='back'?{layer:q.layer}:{}),...(Array.isArray(q.w)?{w:q.w.slice(0,120).map(w=>({t:String(w.t||'').slice(0,40),s:+w.s||0,e:+w.e||0}))}:{})})):[];
+const cleanCues=a=>Array.isArray(a)?a.slice(0,500).map(q=>({s:+q.s||0,e:+q.e||0,t:String(q.t||'').slice(0,300),...(q.who?{who:String(q.who).slice(0,24)}:{}),...(q.stack>0&&q.layer>0?{stack:q.stack|0,layer:q.layer|0}:{}),...(Array.isArray(q.w)?{w:q.w.slice(0,120).map(w=>({t:String(w.t||'').slice(0,40),s:+w.s||0,e:+w.e||0}))}:{})})):[];
 
 /* ---------- screens ---------- */
 const SCR=['menu','lib','chars','lobby','game','wait','results','final'];
@@ -505,13 +550,13 @@ function parseSubs(txt){const out=[];for(const b of txt.replace(/\r/g,'').split(
 
 /* readable script file: "start - end | character | line", times in seconds */
 function scriptOf(c){const [s,e]=segOf(c);const one=x=>String(x||'').replace(/[\r\n]+/g,' ');
-  return ['# Voicer Party script: '+one(c.name),'# start - end | character | what is said   (times are in seconds)','PART '+t2(s)+' - '+t2(e),
-    ...c.cues.map(q=>t2(q.s)+' - '+t2(q.e)+(q.layer?' '+q.layer:'')+' | '+one(q.who).replace(/\|/g,'/')+' | '+one(q.t))].join('\n')+'\n'}
+  return ['# Voicer Party script: '+one(c.name),'# start - end | character | what is said   (times are in seconds)','# L1.2 after the times means: stack 1, layer 2 (layer 1 is in front)','PART '+t2(s)+' - '+t2(e),
+    ...c.cues.map(q=>t2(q.s)+' - '+t2(q.e)+(q.stack?' L'+q.stack+'.'+q.layer:'')+' | '+one(q.who).replace(/\|/g,'/')+' | '+one(q.t))].join('\n')+'\n'}
 function parseScript(txt){const cues=[];let part=null;const L=txt.replace(/^\uFEFF/,'').split(/\r?\n/);
   for(let i=0;i<L.length;i++){const l=L[i].trim();if(!l||l.startsWith('#'))continue;
-    const p=l.match(/^PART\s+([\d:.,]+)\s*-\s*([\d:.,]+)$/i),m=p||l.match(/^([\d:.,]+)\s*-\s*([\d:.,]+)(?:\s+(front|back))?\s*\|([^|]*)\|(.*)$/i);if(!m)return {bad:i+1,cues:[]};
+    const p=l.match(/^PART\s+([\d:.,]+)\s*-\s*([\d:.,]+)$/i),m=p||l.match(/^([\d:.,]+)\s*-\s*([\d:.,]+)(?:\s+(?:L(\d+)\.(\d+)|front|back))?\s*\|([^|]*)\|(.*)$/i);if(!m)return {bad:i+1,cues:[]};
     const s=parseTime(m[1]),e=parseTime(m[2]);if(!(isFinite(s)&&isFinite(e)&&e>s))return {bad:i+1,cues:[]};
-    if(p)part=[s,e];else{const who=m[4].trim().slice(0,24);cues.push({s,e,t:m[5].trim().slice(0,300),...(who?{who}:{}),...(m[3]?{layer:m[3].toLowerCase()}:{})})}}
+    if(p)part=[s,e];else{const who=m[5].trim().slice(0,24);cues.push({s,e,t:m[6].trim().slice(0,300),...(who?{who}:{}),...(+m[3]&&+m[4]?{stack:+m[3],layer:+m[4]}:{})})}}
   return {cues:cues.sort((a,b)=>a.s-b.s),part}}
 
 /* ---------- audio analysis ---------- */
@@ -765,14 +810,21 @@ function renderEditor(){const el=$('#editor');const c=clipById(S.libId);
   analyzeClip(c).then(an=>{if(S.libId!==c.id||!cv.isConnected)return;setWave(cv,{an,t0:0,t1:c.dur||(an&&an.dur)||1,sel:segOf(c),msg:'No audio in this clip'})});
   setWave(cv,{an:null,t0:0,t1:c.dur||1,sel:[s,e]});
   bindRegion(cv,c)}
-function layerPick(c,q,i){const other=c.cues.map((x,j)=>j!==i&&overlaps(q,x)?j+1:0).filter(Boolean);if(!other.length)return '';
-  return `<label class="layer">🔀 Overlaps line ${other.join(', ')}. This voice is <select data-f="layer" aria-label="Line ${i+1} overlap order">${[['','Auto (louder in front)'],['front','In front'],['back','Behind']].map(([v,n])=>`<option value="${v}"${(q.layer||'')===v?' selected':''}>${n}</option>`).join('')}</select></label>`}
-/* picking one side sets the lines it overlaps to the other side */
-function setLayer(c,q,v){const flip={front:'back',back:'front'}[v];if(v)q.layer=v;else delete q.layer;
-  for(const x of c.cues)if(x!==q&&overlaps(q,x)){if(flip)x.layer=flip;else delete x.layer}}
+const SEL=new WeakSet();
+const stacksOf=c=>{const m=new Map();for(const q of c.cues)if(q.stack){if(!m.has(q.stack))m.set(q.stack,[]);m.get(q.stack).push(q)}for(const a of m.values())a.sort((x,y)=>x.layer-y.layer);return m};
+/* a stack needs two lines or more; keep layers numbered 1, 2, 3 from the top */
+function tidyStacks(c){for(const a of stacksOf(c).values())a.forEach((q,i)=>{if(a.length<2){delete q.stack;delete q.layer}else q.layer=i+1})}
+function makeStack(c){const picked=c.cues.filter(q=>SEL.has(q));if(picked.length<2)return;const id=Math.max(0,...c.cues.map(q=>q.stack||0))+1;
+  picked.forEach((q,i)=>{q.stack=id;q.layer=i+1;SEL.delete(q)});tidyStacks(c)}
+function moveLayer(c,i,step){const q=c.cues[i];if(!q||!q.stack)return;const a=stacksOf(c).get(q.stack),k=a.indexOf(q),x=a[k+step];if(!x)return;[q.layer,x.layer]=[x.layer,q.layer]}
+function layersHTML(c){if(c.cues.length<2)return '';const n=c.cues.filter(q=>SEL.has(q)).length;
+  return `<div class="layers"><div class="lhead"><div><h4>Voice layers</h4><p>Tap the line numbers of voices that talk together, then stack them. The top voice is loudest.</p></div><button class="sm hi" data-stack="1"${n<2?' disabled':''}>Stack selected${n?' ('+n+')':''}</button></div>`+
+  [...stacksOf(c).values()].map(a=>`<div class="stack">${a.map((q,k)=>{const i=c.cues.indexOf(q),alone=!a.some(x=>x!==q&&overlaps(q,x));
+    return `<div class="lrow"><span class="tag">${k?'Behind':'Front'}</span><span class="ltxt"><b>${i+1}. ${esc(q.who||'No name')}</b> ${esc(q.t)}${alone?'<em>Its time doesn’t overlap the others</em>':''}</span><button class="sm icon" data-up="${i}" aria-label="Move line ${i+1} up"${k?'':' disabled'}>▲</button><button class="sm icon" data-down="${i}" aria-label="Move line ${i+1} down"${k<a.length-1?'':' disabled'}>▼</button></div>`}).join('')}<button class="sm link" data-unstack="${c.cues.indexOf(a[0])}">Remove stack</button></div>`).join('')+'</div>'}
 function renderCues(){const c=clipById(S.libId),box=$('#cues');if(!c||!box)return;const [s,e]=segOf(c);
   const names=[...new Set(c.cues.map(q=>q.who).filter(Boolean))];
-  box.innerHTML=c.cues.length?`<datalist id="whoList">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`+c.cues.map((q,i)=>`<div class="cue${q.e<=s||q.s>=e?' out':''}" data-i="${i}"><input type="number" step="0.01" min="0" value="${t2(q.s)}" data-f="s" aria-label="Line ${i+1} start"><input type="number" step="0.01" min="0" value="${t2(q.e)}" data-f="e" aria-label="Line ${i+1} end"><input type="text" list="whoList" value="${esc(q.who||'')}" data-f="who" maxlength="24" placeholder="Who?" aria-label="Line ${i+1} character"><input type="text" value="${esc(q.t)}" data-f="t" placeholder="What is said…" aria-label="Line ${i+1} text"><button class="sm" data-jump="${i}" aria-label="Play line ${i+1}">▶</button><button class="sm" data-qdel="${i}" aria-label="Delete line ${i+1}">✕</button>${layerPick(c,q,i)}</div>`).join('')+'<p class="hint">Faded lines are outside the chosen part and won’t be used. “Who?” is the character saying the line: players can pick one character to voice.</p>':'<p class="muted">No lines yet. Without lines, players are judged on timing and pitch only.</p>'}
+  tidyStacks(c);
+  box.innerHTML=c.cues.length?`<datalist id="whoList">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`+c.cues.map((q,i)=>`<div class="cue${q.e<=s||q.s>=e?' out':''}${SEL.has(q)?' sel':''}" data-i="${i}"><button class="num" data-sel="${i}" aria-pressed="${SEL.has(q)}" aria-label="Select line ${i+1} for a layer stack">${i+1}</button><label class="tm"><span>Start</span><input type="number" step="0.01" min="0" value="${t2(q.s)}" data-f="s" aria-label="Line ${i+1} start"></label><label class="tm"><span>End</span><input type="number" step="0.01" min="0" value="${t2(q.e)}" data-f="e" aria-label="Line ${i+1} end"></label><input type="text" class="who" list="whoList" value="${esc(q.who||'')}" data-f="who" maxlength="24" placeholder="Character" aria-label="Line ${i+1} character"><button class="sm icon" data-jump="${i}" aria-label="Play line ${i+1}">▶</button><button class="sm icon" data-qdel="${i}" aria-label="Delete line ${i+1}">✕</button><input type="text" class="said" value="${esc(q.t)}" data-f="t" placeholder="What is said…" aria-label="Line ${i+1} text"></div>`).join('')+layersHTML(c)+'<p class="hint">Faded lines are outside the chosen part and won’t be used.</p>':'<p class="muted">No lines yet. Without lines, players are judged on timing and pitch only.</p>'}
 function setRegion(c,s,e){const d=c.dur||e;s=Math.max(0,Math.min(s,d));e=Math.max(0,Math.min(e,d));if(e<s)[s,e]=[e,s];if(e-s<0.3){e=Math.min(d,s+0.3);s=Math.max(0,e-0.3)}
   c.start=s;c.end=e;saveClipSoon(c);const cv=$('#lwave');if(cv&&cv._opts){cv._opts.sel=[s,e];cv._static=null}
   const ps=$('#pS'),pe=$('#pE');if(ps)ps.value=t2(s);if(pe)pe.value=t2(e);renderCues();clearTimeout(c._tt);c._tt=setTimeout(()=>makeThumb(c).then(()=>{saveClipSoon(c);if(cur()==='lib')renderClipList()}),500)}
@@ -833,16 +885,9 @@ const BACK_VOL=0.35;
 const overlaps=(a,b)=>Math.min(a.e,b.e)-Math.max(a.s,b.s)>0.1;
 function takeLines(c,tk){const q=c.cues||[];if(Array.isArray(tk.mine))return tk.mine.map(i=>q[i]).filter(Boolean);
   return tk.win?q.filter(x=>tk.win.some(([a,b])=>Math.abs(a-x.s)<0.02&&Math.abs(b-x.e)<0.02)):[]}
-function loudness(buf,from,to){if(!buf||!buf.getChannelData)return 0;const d=buf.getChannelData(0),sr=buf.sampleRate,n=Math.round(sr*0.02),r=[];
-  for(let i=Math.max(0,Math.floor(from*sr));i+n<=Math.min(d.length,Math.ceil(to*sr));i+=n){let x=0;for(let j=i;j<i+n;j++)x+=d[j]*d[j];r.push(Math.sqrt(x/n))}
-  if(!r.length)return 0;r.sort((a,b)=>b-a);const k=Math.max(1,Math.ceil(r.length*0.3));return r.slice(0,k).reduce((a,b)=>a+b,0)/k}
-/* how loud this voice should be at time t (1 = normal) */
-function layerVol(srcs,m,t){const now=x=>(x.lines||[]).filter(q=>t>=q.s&&t<=q.e);const mine=now(m);if(!mine.length)return 1;
-  const others=srcs.filter(x=>x!==m).map(x=>({x,q:now(x).find(q=>mine.some(a=>overlaps(a,q)))})).filter(o=>o.q);if(!others.length)return 1;
-  const a=mine.find(q=>q.layer)||mine[0];if(a.layer==='front')return 1;
-  if(a.layer==='back')return others.some(o=>o.q.layer!=='back')?BACK_VOL:1;
-  if(others.some(o=>o.q.layer==='front'))return BACK_VOL;
-  const lv=(x,q)=>x.level(q);return others.some(o=>!o.q.layer&&lv(o.x,o.q)>lv(m,a)*1.2)?BACK_VOL:1}
+/* how loud this voice should be at time t (1 = normal). Only lines you stacked together change. */
+function layerVol(srcs,m,t){const now=x=>(x.lines||[]).filter(q=>q.stack&&t>=q.s&&t<=q.e);const mine=now(m);if(!mine.length)return 1;
+  return srcs.some(x=>x!==m&&now(x).some(q=>mine.some(a=>a.stack===q.stack&&q.layer<a.layer)))?BACK_VOL:1}
 function mixTick(mix,t){if(!mix||!mix.roles)return;const ac=getAC();let covered=false;
   if(mix.music){const inLine=inWin(mix.lines,t,0.18);setElGain(mix.el,inLine?0:1);setMusicGain(mix.el,inLine?1:0)}
   for(const m of mix.srcs){const on=!m.win||inWin(m.win,t);if(!m.win||inWin(m.win,t,0.22))covered=true;const vol=on?layerVol(mix.srcs,m,t):0;if(m.vol!==vol){m.vol=vol;try{m.g.gain.setTargetAtTime(vol,ac.currentTime,0.015)}catch(e){}}}
@@ -888,9 +933,7 @@ async function dubOn(el,c,takes,extraDest,opt={}){takes=(Array.isArray(takes)?ta
   const pbs=await Promise.all(ok.map(playBuf));
   const cueS=cuesIn(c).filter(q=>q.t).map(q=>q.s).sort((a,b)=>a-b);
   const ext=w=>w?w.map(([a,b])=>{const nx=cueS.find(x=>x>b+0.05);return [a-0.15,Math.max(b,Math.min(b+0.9,nx!=null?nx-0.05:b+0.9,e))]}):null;
-  const srcs=ok.map((tk,i)=>{const src=ac.createBufferSource();src.buffer=pbs[i]||tk.buf;const g=ac.createGain();const tw=ext(tk.win);const on=!tw||inWin(tw,s);g.gain.value=on?1:0;src.connect(g);g.connect(ac.destination);if(extraDest)g.connect(extraDest);const buf=src.buffer,d=(tk.off||0)-(tk.lead||0)-(tk.sync||0),cache=new Map();
-    const level=q=>{if(!cache.has(q))cache.set(q,loudness(buf,q.s-s-d,q.e-s-d));return cache.get(q)};
-    return {src,g,win:tw,tk,vol:on?1:0,lines:takeLines(c,tk),level}});
+  const srcs=ok.map((tk,i)=>{const src=ac.createBufferSource();src.buffer=pbs[i]||tk.buf;const g=ac.createGain();const tw=ext(tk.win);const on=!tw||inWin(tw,s);g.gain.value=on?1:0;src.connect(g);g.connect(ac.destination);if(extraDest)g.connect(extraDest);return {src,g,win:tw,tk,vol:on?1:0,lines:takeLines(c,tk)}});
   const mix={srcs,el,roles:music||(roles&&(vo||!!ROUTE.get(el))),extra:extraDest,voiceOnly:vo,music,lines:cuesIn(c).filter(q=>q.t).map(q=>[q.s,q.e])};
   if(mix.roles&&!vo&&extraDest&&ROUTE.get(el)){ROUTE.get(el).g.connect(extraDest);if(music)ROUTE.get(el).mg.connect(extraDest)}
   setElGain(el,1,true);mixTick(mix,s);
@@ -1713,12 +1756,10 @@ $('#clist').addEventListener('change',ev=>{const id=ev.target.dataset.on;if(!id)
 $('#editor').addEventListener('input',ev=>{const c=clipById(S.libId);if(!c)return;const t=ev.target;
   if(t.id==='cName'){c.name=t.value.trim()||'Untitled';saveClipSoon(c);clearTimeout(c._nt);c._nt=setTimeout(renderClipList,300);return}
   const row=t.closest('.cue');if(!row)return;const q=c.cues[+row.dataset.i];if(!q)return;const f=t.dataset.f;
-  if(f==='layer')return;
   if(f==='who'){const w=t.value.trim().slice(0,24);if(w)q.who=w;else delete q.who;saveClipSoon(c);return}delete q.w;if(f==='t')q.t=t.value;else{const n=parseFloat(t.value);if(isFinite(n)&&n>=0)q[f]=n}saveClipSoon(c)});
 $('#editor').addEventListener('change',async ev=>{const c=clipById(S.libId);if(!c)return;const t=ev.target;
   if(t.id==='pS'||t.id==='pE'){const s=parseFloat($('#pS').value),e=parseFloat($('#pE').value);if(isFinite(s)&&isFinite(e))setRegion(c,s,e);return}
   if(t.id==='subIn'){const f=t.files[0];t.value='';if(!f)return;try{const txt=await f.text();const sc=/\.txt$/i.test(f.name)?parseScript(txt):{cues:parseSubs(txt)};if(sc.bad){toast('Line '+sc.bad+' of the script isn’t right. Nothing was changed.');return}if(!sc.cues.length){toast('No timed lines found in that file');return}c.cues=sc.cues;saveClipSoon(c);if(sc.part&&(!c.dur||sc.part[0]<c.dur))setRegion(c,sc.part[0],sc.part[1]);renderCues();renderClipList();toast(sc.cues.length+' lines imported')}catch(err){toast('Couldn’t read that file')}return}
-  if(t.dataset.f==='layer'){const q=c.cues[+t.closest('.cue').dataset.i];if(q)setLayer(c,q,t.value)}
   if(t.closest('.cue')){c.cues.forEach(q=>{if(q.e<=q.s)q.e=q.s+0.5});if(t.dataset.f!=='t'){c.cues.sort((a,b)=>a.s-b.s);renderCues()}saveClipSoon(c);renderClipList()}});
 $('#editor').addEventListener('click',async ev=>{const c=clipById(S.libId);if(!c)return;const b=ev.target.closest('button');if(!b)return;
   
@@ -1733,6 +1774,10 @@ $('#editor').addEventListener('click',async ev=>{const c=clipById(S.libId);if(!c
   if(b.id==='pPrev'){if(!lv)return;const [s,e]=segOf(c);await seekTo(lv,s);S.libEnd=e;lv.muted=false;lv.play().catch(()=>{})}
   else if(b.id==='pWhole'){setRegion(c,0,c.dur||0)}
   else if(b.id==='tAsr'){if(cuesIn(c).some(q=>q.t)&&!confirm2(b,'Replace lines in this part? Click again'))return;queueTranscribe(c,true);renderEditor()}
+  else if(b.dataset.sel!=null){const q=c.cues[+b.dataset.sel];if(!q)return;SEL.has(q)?SEL.delete(q):SEL.add(q);renderCues();document.querySelector(`[data-sel="${b.dataset.sel}"]`)?.focus({preventScroll:true})}
+  else if(b.dataset.stack){makeStack(c);saveClipSoon(c);renderCues()}
+  else if(b.dataset.up!=null||b.dataset.down!=null){moveLayer(c,+(b.dataset.up??b.dataset.down),b.dataset.up!=null?-1:1);saveClipSoon(c);renderCues()}
+  else if(b.dataset.unstack!=null){const id=c.cues[+b.dataset.unstack]?.stack;c.cues.forEach(q=>{if(q.stack===id){delete q.stack;delete q.layer}});saveClipSoon(c);renderCues()}
   else if(b.id==='tImport')$('#subIn').click();
   else if(b.id==='tExport'){if(!c.cues.length){toast('No lines to export yet');return}download(new Blob([scriptOf(c)],{type:'text/plain;charset=utf-8'}),fileBase(c.name.replace(/\//g,' of '))+' script.txt')}
   else if(b.id==='tAdd'){const t=+t2(lv?lv.currentTime:segOf(c)[0]);c.cues.push({s:t,e:+t2(t+2),t:''});c.cues.sort((a,z)=>a.s-z.s);saveClipSoon(c);renderCues();const i=c.cues.findIndex(q=>q.s===t);document.querySelector(`.cue[data-i="${i}"] input[type=text]`)?.focus()}
@@ -1795,7 +1840,7 @@ dbAll().then(async rows=>{rows.sort((a,b)=>(a.order||0)-(b.order||0));const medi
   for(const r of rows){const m=r.mid||r.id,blob=r.blob||media[m];if(!blob)continue;if(!urls[m])urls[m]=URL.createObjectURL(blob);S.clips.push({...r,mid:m,blob,holder:!!r.blob,cues:Array.isArray(r.cues)?r.cues:[],url:urls[m],on:r.on!==false})}
   for(const c of S.clips)if(!c.thumb||!c.dur){await makeThumb(c);dbPut(c)}
   if(cur()==='menu')renderMenu()});
-window.__VW=()=>N.game;window.__VT={layerVol,takeLines,FX,fxBuffer,computeSync,forgive,capPick,analyzeBuffer,scoreTake,scoreWin,decode,SCORE_CAL,snapCues,wordsToLines,capProgress,parseSubs,assignParts,guessSpeakers,splitLines,duplicateClip,speakersOf};window.__VP=S;window.__VN=N;window.__SV=SV;window.__VG=()=>G;window.__VL=()=>live.length;
+window.__VW=()=>N.game;window.__VT={layerVol,tidyStacks,takeLines,FX,fxBuffer,computeSync,forgive,capPick,analyzeBuffer,scoreTake,scoreWin,decode,SCORE_CAL,snapCues,wordsToLines,capProgress,parseSubs,assignParts,guessSpeakers,splitLines,duplicateClip,speakersOf};window.__VP=S;window.__VN=N;window.__SV=SV;window.__VG=()=>G;window.__VL=()=>live.length;
 }
 </script>
 </body>
