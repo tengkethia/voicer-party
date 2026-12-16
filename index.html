@@ -89,6 +89,7 @@ input,select{font:inherit;font-size:16px;color:#111;background:#f1f1f1;border:1p
 .cues{display:grid;gap:6px;margin-top:10px}
 .cue{display:grid;grid-template-columns:5.3em 5.3em minmax(0,1fr) auto auto;gap:6px;align-items:center}
 .cue input{min-height:38px;padding:6px 8px}
+.cue .layer{grid-column:1/-1;font-size:13px;color:#ffd166;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.cue .layer select{min-height:32px}
 .cue.out{opacity:.45}
 .cue.live input[type=text]{box-shadow:0 0 0 3px var(--mag)}
 @media(max-width:600px){.cue{grid-template-columns:1fr 1fr auto auto}.cue input[type=text]{grid-column:1/-1;grid-row:1}}
@@ -464,8 +465,9 @@ const mk=c=>c.mid||c.id;
 const inWin=(w,t,pad=0.08)=>!!w&&w.some(x=>t>=x[0]-pad&&t<=x[1]+pad);
 function speakersOf(c){const s=[];for(const q of cuesIn(c))if(q.who&&!s.includes(q.who))s.push(q.who);return s}
 function winFor(c,names){const [s0,e0]=segOf(c);return cuesIn(c).filter(q=>names.includes(q.who)).map(q=>[+Math.max(s0,q.s).toFixed(3),+Math.min(e0,q.e).toFixed(3)])}
+const cleanMine=a=>Array.isArray(a)?a.slice(0,500).filter(Number.isInteger):null;
 function cleanWin(w){return Array.isArray(w)?w.slice(0,300).filter(x=>Array.isArray(x)&&isFinite(x[0])&&isFinite(x[1])&&+x[1]>+x[0]).map(x=>[+x[0],+x[1]]):null}
-const cleanCues=a=>Array.isArray(a)?a.slice(0,500).map(q=>({s:+q.s||0,e:+q.e||0,t:String(q.t||'').slice(0,300),...(q.who?{who:String(q.who).slice(0,24)}:{}),...(Array.isArray(q.w)?{w:q.w.slice(0,120).map(w=>({t:String(w.t||'').slice(0,40),s:+w.s||0,e:+w.e||0}))}:{})})):[];
+const cleanCues=a=>Array.isArray(a)?a.slice(0,500).map(q=>({s:+q.s||0,e:+q.e||0,t:String(q.t||'').slice(0,300),...(q.who?{who:String(q.who).slice(0,24)}:{}),...(q.layer==='front'||q.layer==='back'?{layer:q.layer}:{}),...(Array.isArray(q.w)?{w:q.w.slice(0,120).map(w=>({t:String(w.t||'').slice(0,40),s:+w.s||0,e:+w.e||0}))}:{})})):[];
 
 /* ---------- screens ---------- */
 const SCR=['menu','lib','chars','lobby','game','wait','results','final'];
@@ -504,12 +506,12 @@ function parseSubs(txt){const out=[];for(const b of txt.replace(/\r/g,'').split(
 /* readable script file: "start - end | character | line", times in seconds */
 function scriptOf(c){const [s,e]=segOf(c);const one=x=>String(x||'').replace(/[\r\n]+/g,' ');
   return ['# Voicer Party script: '+one(c.name),'# start - end | character | what is said   (times are in seconds)','PART '+t2(s)+' - '+t2(e),
-    ...c.cues.map(q=>t2(q.s)+' - '+t2(q.e)+' | '+one(q.who).replace(/\|/g,'/')+' | '+one(q.t))].join('\n')+'\n'}
+    ...c.cues.map(q=>t2(q.s)+' - '+t2(q.e)+(q.layer?' '+q.layer:'')+' | '+one(q.who).replace(/\|/g,'/')+' | '+one(q.t))].join('\n')+'\n'}
 function parseScript(txt){const cues=[];let part=null;const L=txt.replace(/^\uFEFF/,'').split(/\r?\n/);
   for(let i=0;i<L.length;i++){const l=L[i].trim();if(!l||l.startsWith('#'))continue;
-    const p=l.match(/^PART\s+([\d:.,]+)\s*-\s*([\d:.,]+)$/i),m=p||l.match(/^([\d:.,]+)\s*-\s*([\d:.,]+)\s*\|([^|]*)\|(.*)$/);if(!m)return {bad:i+1,cues:[]};
+    const p=l.match(/^PART\s+([\d:.,]+)\s*-\s*([\d:.,]+)$/i),m=p||l.match(/^([\d:.,]+)\s*-\s*([\d:.,]+)(?:\s+(front|back))?\s*\|([^|]*)\|(.*)$/i);if(!m)return {bad:i+1,cues:[]};
     const s=parseTime(m[1]),e=parseTime(m[2]);if(!(isFinite(s)&&isFinite(e)&&e>s))return {bad:i+1,cues:[]};
-    if(p)part=[s,e];else{const who=m[3].trim().slice(0,24);cues.push({s,e,t:m[4].trim().slice(0,300),...(who?{who}:{})})}}
+    if(p)part=[s,e];else{const who=m[4].trim().slice(0,24);cues.push({s,e,t:m[5].trim().slice(0,300),...(who?{who}:{}),...(m[3]?{layer:m[3].toLowerCase()}:{})})}}
   return {cues:cues.sort((a,b)=>a.s-b.s),part}}
 
 /* ---------- audio analysis ---------- */
@@ -763,9 +765,14 @@ function renderEditor(){const el=$('#editor');const c=clipById(S.libId);
   analyzeClip(c).then(an=>{if(S.libId!==c.id||!cv.isConnected)return;setWave(cv,{an,t0:0,t1:c.dur||(an&&an.dur)||1,sel:segOf(c),msg:'No audio in this clip'})});
   setWave(cv,{an:null,t0:0,t1:c.dur||1,sel:[s,e]});
   bindRegion(cv,c)}
+function layerPick(c,q,i){const other=c.cues.map((x,j)=>j!==i&&overlaps(q,x)?j+1:0).filter(Boolean);if(!other.length)return '';
+  return `<label class="layer">🔀 Overlaps line ${other.join(', ')}. This voice is <select data-f="layer" aria-label="Line ${i+1} overlap order">${[['','Auto (louder in front)'],['front','In front'],['back','Behind']].map(([v,n])=>`<option value="${v}"${(q.layer||'')===v?' selected':''}>${n}</option>`).join('')}</select></label>`}
+/* picking one side sets the lines it overlaps to the other side */
+function setLayer(c,q,v){const flip={front:'back',back:'front'}[v];if(v)q.layer=v;else delete q.layer;
+  for(const x of c.cues)if(x!==q&&overlaps(q,x)){if(flip)x.layer=flip;else delete x.layer}}
 function renderCues(){const c=clipById(S.libId),box=$('#cues');if(!c||!box)return;const [s,e]=segOf(c);
   const names=[...new Set(c.cues.map(q=>q.who).filter(Boolean))];
-  box.innerHTML=c.cues.length?`<datalist id="whoList">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`+c.cues.map((q,i)=>`<div class="cue${q.e<=s||q.s>=e?' out':''}" data-i="${i}"><input type="number" step="0.01" min="0" value="${t2(q.s)}" data-f="s" aria-label="Line ${i+1} start"><input type="number" step="0.01" min="0" value="${t2(q.e)}" data-f="e" aria-label="Line ${i+1} end"><input type="text" list="whoList" value="${esc(q.who||'')}" data-f="who" maxlength="24" placeholder="Who?" aria-label="Line ${i+1} character"><input type="text" value="${esc(q.t)}" data-f="t" placeholder="What is said…" aria-label="Line ${i+1} text"><button class="sm" data-jump="${i}" aria-label="Play line ${i+1}">▶</button><button class="sm" data-qdel="${i}" aria-label="Delete line ${i+1}">✕</button></div>`).join('')+'<p class="hint">Faded lines are outside the chosen part and won’t be used. “Who?” is the character saying the line: players can pick one character to voice.</p>':'<p class="muted">No lines yet. Without lines, players are judged on timing and pitch only.</p>'}
+  box.innerHTML=c.cues.length?`<datalist id="whoList">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`+c.cues.map((q,i)=>`<div class="cue${q.e<=s||q.s>=e?' out':''}" data-i="${i}"><input type="number" step="0.01" min="0" value="${t2(q.s)}" data-f="s" aria-label="Line ${i+1} start"><input type="number" step="0.01" min="0" value="${t2(q.e)}" data-f="e" aria-label="Line ${i+1} end"><input type="text" list="whoList" value="${esc(q.who||'')}" data-f="who" maxlength="24" placeholder="Who?" aria-label="Line ${i+1} character"><input type="text" value="${esc(q.t)}" data-f="t" placeholder="What is said…" aria-label="Line ${i+1} text"><button class="sm" data-jump="${i}" aria-label="Play line ${i+1}">▶</button><button class="sm" data-qdel="${i}" aria-label="Delete line ${i+1}">✕</button>${layerPick(c,q,i)}</div>`).join('')+'<p class="hint">Faded lines are outside the chosen part and won’t be used. “Who?” is the character saying the line: players can pick one character to voice.</p>':'<p class="muted">No lines yet. Without lines, players are judged on timing and pitch only.</p>'}
 function setRegion(c,s,e){const d=c.dur||e;s=Math.max(0,Math.min(s,d));e=Math.max(0,Math.min(e,d));if(e<s)[s,e]=[e,s];if(e-s<0.3){e=Math.min(d,s+0.3);s=Math.max(0,e-0.3)}
   c.start=s;c.end=e;saveClipSoon(c);const cv=$('#lwave');if(cv&&cv._opts){cv._opts.sel=[s,e];cv._static=null}
   const ps=$('#pS'),pe=$('#pE');if(ps)ps.value=t2(s);if(pe)pe.value=t2(e);renderCues();clearTimeout(c._tt);c._tt=setTimeout(()=>makeThumb(c).then(()=>{saveClipSoon(c);if(cur()==='lib')renderClipList()}),500)}
@@ -821,9 +828,24 @@ function routeEl(el){let r=ROUTE.get(el);if(r)return r;try{const ac=getAC();cons
     r={src,g,last:1,mg,side,mlast:0};ROUTE.set(el,r)}catch(e){console.warn('route failed',e);r=null}return r}
 function setMusicGain(el,val,now){const r=ROUTE.get(el);if(!r||!r.mg)return;if(r.mlast===val&&!now)return;r.mlast=val;const t=getAC().currentTime;try{r.mg.gain.cancelScheduledValues(t);if(now)r.mg.gain.setValueAtTime(val,t);else r.mg.gain.setTargetAtTime(val,t,0.03)}catch(e){}}
 function setElGain(el,val,now){const r=ROUTE.get(el);if(!r)return;if(r.last===val&&!now)return;r.last=val;const t=getAC().currentTime;try{r.g.gain.cancelScheduledValues(t);if(now)r.g.gain.setValueAtTime(val,t);else r.g.gain.setTargetAtTime(val,t,0.02)}catch(e){}}
+/* overlapping voices: one stays in front, the other plays quietly behind it */
+const BACK_VOL=0.35;
+const overlaps=(a,b)=>Math.min(a.e,b.e)-Math.max(a.s,b.s)>0.1;
+function takeLines(c,tk){const q=c.cues||[];if(Array.isArray(tk.mine))return tk.mine.map(i=>q[i]).filter(Boolean);
+  return tk.win?q.filter(x=>tk.win.some(([a,b])=>Math.abs(a-x.s)<0.02&&Math.abs(b-x.e)<0.02)):[]}
+function loudness(buf,from,to){if(!buf||!buf.getChannelData)return 0;const d=buf.getChannelData(0),sr=buf.sampleRate,n=Math.round(sr*0.02),r=[];
+  for(let i=Math.max(0,Math.floor(from*sr));i+n<=Math.min(d.length,Math.ceil(to*sr));i+=n){let x=0;for(let j=i;j<i+n;j++)x+=d[j]*d[j];r.push(Math.sqrt(x/n))}
+  if(!r.length)return 0;r.sort((a,b)=>b-a);const k=Math.max(1,Math.ceil(r.length*0.3));return r.slice(0,k).reduce((a,b)=>a+b,0)/k}
+/* how loud this voice should be at time t (1 = normal) */
+function layerVol(srcs,m,t){const now=x=>(x.lines||[]).filter(q=>t>=q.s&&t<=q.e);const mine=now(m);if(!mine.length)return 1;
+  const others=srcs.filter(x=>x!==m).map(x=>({x,q:now(x).find(q=>mine.some(a=>overlaps(a,q)))})).filter(o=>o.q);if(!others.length)return 1;
+  const a=mine.find(q=>q.layer)||mine[0];if(a.layer==='front')return 1;
+  if(a.layer==='back')return others.some(o=>o.q.layer!=='back')?BACK_VOL:1;
+  if(others.some(o=>o.q.layer==='front'))return BACK_VOL;
+  const lv=(x,q)=>x.level(q);return others.some(o=>!o.q.layer&&lv(o.x,o.q)>lv(m,a)*1.2)?BACK_VOL:1}
 function mixTick(mix,t){if(!mix||!mix.roles)return;const ac=getAC();let covered=false;
   if(mix.music){const inLine=inWin(mix.lines,t,0.18);setElGain(mix.el,inLine?0:1);setMusicGain(mix.el,inLine?1:0)}
-  for(const m of mix.srcs){const on=!m.win||inWin(m.win,t);if(!m.win||inWin(m.win,t,0.22))covered=true;if(m.on!==on){m.on=on;try{m.g.gain.setTargetAtTime(on?1:0,ac.currentTime,0.015)}catch(e){}}}
+  for(const m of mix.srcs){const on=!m.win||inWin(m.win,t);if(!m.win||inWin(m.win,t,0.22))covered=true;const vol=on?layerVol(mix.srcs,m,t):0;if(m.vol!==vol){m.vol=vol;try{m.g.gain.setTargetAtTime(vol,ac.currentTime,0.015)}catch(e){}}}
   if(!mix.voiceOnly&&!mix.music)setElGain(mix.el,covered?0:1)}
 function stopMix(mix){if(!mix)return;for(const m of mix.srcs){try{m.src.stop()}catch(e){}try{m.g.disconnect()}catch(e){}}if(mix.extra&&mix.roles&&!mix.voiceOnly){const r=ROUTE.get(mix.el);if(r){try{r.g.disconnect(mix.extra)}catch(e){}if(mix.music)try{r.mg.disconnect(mix.extra)}catch(e){}}}setElGain(mix.el,1,true);setMusicGain(mix.el,0,true)}
 function stopPlayback(){try{v.pause()}catch(e){}if(dub){stopMix(dub.mix);dub=null}setElGain(v,1,true);S.segEnd=0;if(cur()==='game')renderControls()}
@@ -866,7 +888,9 @@ async function dubOn(el,c,takes,extraDest,opt={}){takes=(Array.isArray(takes)?ta
   const pbs=await Promise.all(ok.map(playBuf));
   const cueS=cuesIn(c).filter(q=>q.t).map(q=>q.s).sort((a,b)=>a-b);
   const ext=w=>w?w.map(([a,b])=>{const nx=cueS.find(x=>x>b+0.05);return [a-0.15,Math.max(b,Math.min(b+0.9,nx!=null?nx-0.05:b+0.9,e))]}):null;
-  const srcs=ok.map((tk,i)=>{const src=ac.createBufferSource();src.buffer=pbs[i]||tk.buf;const g=ac.createGain();const tw=ext(tk.win);const on=!tw||inWin(tw,s);g.gain.value=on?1:0;src.connect(g);g.connect(ac.destination);if(extraDest)g.connect(extraDest);return {src,g,win:tw,tk,on}});
+  const srcs=ok.map((tk,i)=>{const src=ac.createBufferSource();src.buffer=pbs[i]||tk.buf;const g=ac.createGain();const tw=ext(tk.win);const on=!tw||inWin(tw,s);g.gain.value=on?1:0;src.connect(g);g.connect(ac.destination);if(extraDest)g.connect(extraDest);const buf=src.buffer,d=(tk.off||0)-(tk.lead||0)-(tk.sync||0),cache=new Map();
+    const level=q=>{if(!cache.has(q))cache.set(q,loudness(buf,q.s-s-d,q.e-s-d));return cache.get(q)};
+    return {src,g,win:tw,tk,vol:on?1:0,lines:takeLines(c,tk),level}});
   const mix={srcs,el,roles:music||(roles&&(vo||!!ROUTE.get(el))),extra:extraDest,voiceOnly:vo,music,lines:cuesIn(c).filter(q=>q.t).map(q=>[q.s,q.e])};
   if(mix.roles&&!vo&&extraDest&&ROUTE.get(el)){ROUTE.get(el).g.connect(extraDest);if(music)ROUTE.get(el).mg.connect(extraDest)}
   setElGain(el,1,true);mixTick(mix,s);
@@ -903,7 +927,7 @@ async function finishRecording(){if(!S.recording||finishing||!recCtl)return;fini
     let buf=null,an=null;try{buf=await decode(blob);an=await analyzeBuffer(buf)}catch(err){console.warn('decode failed',err)}
     const orig=c?await analyzeClip(c):null;const res=ctl.win&&ctl.win.length?scoreWin(orig,an,ctl.lead,Array.isArray(ctl.mine)?{...c,cues:mineCues(c,ctl)}:c,heard,ctl.win):scoreTake(orig,an,ctl.lead,c,heard);res.raw=res.overall;res.overall=forgive(res.overall);
     const sync=computeSync(orig,an,ctl.lead,c,ctl.win);const old=(G&&G.takes[ctl.key]||[])[ctl.idx];
-    if(G&&G.key===ctl.key){(G.takes[ctl.key]||(G.takes[ctl.key]=[]))[ctl.idx]={clipId:ctl.clipId,res,heard,lead:ctl.lead,sync,blob,buf,an,mime:blob.type,win:ctl.win,label:ctl.label,fx:old&&old.fx||'none'}}
+    if(G&&G.key===ctl.key){(G.takes[ctl.key]||(G.takes[ctl.key]=[]))[ctl.idx]={clipId:ctl.clipId,res,heard,lead:ctl.lead,sync,blob,buf,an,mime:blob.type,win:ctl.win,mine:ctl.mine,label:ctl.label,fx:old&&old.fx||'none'}}
   }catch(err){console.error(err);toast('Something went wrong. Try recording again.')}
   finally{recCtl=null;S.recording=false;S.busy=false;finishing=false;$('#recdot').hidden=true;$('#meter').hidden=true;netStatus('playing');live=[];if(cur()==='game'){renderGame();const tk=curTake();if(tk&&tk.clipId===ctl.clipId)showScore(tk);else hideScore()}}}
 /* line your voice up with the character for playback: most people start a little late (the score is not changed) */
@@ -1401,8 +1425,8 @@ async function hostHandle(conn,d){if(N.role!=='host'||!d||typeof d!=='object')re
   if(d.t==='status'){const p=N.roster.find(q=>q.id===id);if(p&&p.status!=='done'){p.status=String(d.status);sendRoster()}return}
   if(d.t==='rate'&&N.game&&d.gid===N.game.gid){hostRate(id,String(d.to),d.stars);return}
   if(d.t==='need-result'&&N.game&&d.gid===N.game.gid){const c=N.conns.get(id);for(const w of (Array.isArray(d.ids)?d.ids.slice(0,16):[])){const k=String(w),r=N.results[k];if(r&&r.takes)send(c,{t:'result',from:k,gid:N.game.gid,avg:r.avg,takes:wireTakes(r.takes)})}return}
-  if(d.t==='submit'&&N.game&&d.gid===N.game.gid){const takes=[];for(const t of (d.takes||[]))takes.push(t?{clipId:String(t.clipId),res:t.res||{},lead:+t.lead||0,sync:Math.max(-2,Math.min(2,+t.sync||0)),fx:FX[t.fx]?t.fx:'none',audio:await abOf(t.audio),mime:String(t.mime||''),win:cleanWin(t.win),label:t.label?String(t.label).slice(0,60):null}:null);hostResult(id,{avg:+d.avg||0,takes});send(N.conns.get(id),{t:'got',gid:N.game.gid})}}
-const wireTakes=a=>(a||[]).map(t=>t&&{clipId:t.clipId,res:t.res,lead:t.lead,sync:t.sync||0,fx:t.fx||'none',audio:t.audio,mime:t.mime,win:t.win||null,label:t.label||null});
+  if(d.t==='submit'&&N.game&&d.gid===N.game.gid){const takes=[];for(const t of (d.takes||[]))takes.push(t?{clipId:String(t.clipId),res:t.res||{},lead:+t.lead||0,sync:Math.max(-2,Math.min(2,+t.sync||0)),fx:FX[t.fx]?t.fx:'none',audio:await abOf(t.audio),mime:String(t.mime||''),win:cleanWin(t.win),mine:cleanMine(t.mine),label:t.label?String(t.label).slice(0,60):null}:null);hostResult(id,{avg:+d.avg||0,takes});send(N.conns.get(id),{t:'got',gid:N.game.gid})}}
+const wireTakes=a=>(a||[]).map(t=>t&&{clipId:t.clipId,res:t.res,lead:t.lead,sync:t.sync||0,fx:t.fx||'none',audio:t.audio,mime:t.mime,win:t.win||null,mine:t.mine||null,label:t.label||null});
 function hostResult(id,r){if(!N.game||N.results[id])return;N.results[id]=r;const p=N.roster.find(q=>q.id===id);if(p){p.status='done';p.avg=r.avg}
   broadcast({t:'result',from:id,gid:N.game.gid,avg:r.avg,takes:wireTakes(r.takes)});sendRoster();
   if(!r.skipped)sysChat('✓ '+pname(id)+' finished');afterResult(id);lateResult(id)}
@@ -1568,7 +1592,7 @@ async function guestHandle(d){if(!d||typeof d!=='object')return;
     if(inc.got>=inc.n){const blob=new Blob(inc.parts,{type:inc.type||'video/mp4'});let url=null;for(const m of inc.metas)url=addRemoteClip(m,blob,url).url;delete N.incoming[d.id];checkReady()}else if(cur()==='lobby')renderLobby();return}
   if(d.t==='got'){if(N.game&&d.gid===N.game.gid&&SUB.gid===d.gid){subStop();subState('Sent ✓ The host has your takes.')}return}
   if(d.t==='result'){if(!N.game||d.gid!==N.game.gid)return;const from=String(d.from);const had=!!(N.results[from]&&(N.results[from].takes||[]).some(Boolean));
-    const takes=[];for(const t of (d.takes||[]))takes.push(t?{clipId:String(t.clipId),res:t.res||{},lead:+t.lead||0,sync:Math.max(-2,Math.min(2,+t.sync||0)),fx:FX[t.fx]?t.fx:'none',audio:await abOf(t.audio),mime:String(t.mime||''),win:cleanWin(t.win),label:t.label?String(t.label).slice(0,60):null}:null);
+    const takes=[];for(const t of (d.takes||[]))takes.push(t?{clipId:String(t.clipId),res:t.res||{},lead:+t.lead||0,sync:Math.max(-2,Math.min(2,+t.sync||0)),fx:FX[t.fx]?t.fx:'none',audio:await abOf(t.audio),mime:String(t.mime||''),win:cleanWin(t.win),mine:cleanMine(t.mine),label:t.label?String(t.label).slice(0,60):null}:null);
     if(had&&!takes.some(Boolean))return;N.results[from]={avg:+d.avg||0,takes};onNetChange();
     if(!had&&takes.some(Boolean)&&N.game.phase==='watch'&&N.game.show>=0&&RW.show)applyShow(N.game.show);
     return}
@@ -1601,7 +1625,7 @@ function subSend(){if(SUB.t){clearTimeout(SUB.t);SUB.t=null}
   SUB.tries++;send(N.hostConn,SUB.msg);
   subState(SUB.tries<3?'Sending your takes to the host…':'Still trying to reach the host — keep this open. (try '+SUB.tries+')');
   if(SUB.tries<60)SUB.t=setTimeout(subSend,SUB.tries<6?4000:15000)}
-async function netSubmitTurn(){if(!N.game||!G)return;const takes=[];for(const t of myTakes().slice(0,G.set.length))takes.push(t?{clipId:t.clipId,res:t.res,lead:t.lead,sync:t.sync||0,fx:t.fx||'none',audio:await t.blob.arrayBuffer(),mime:t.mime,win:t.win||null,label:t.label||null}:null);
+async function netSubmitTurn(){if(!N.game||!G)return;const takes=[];for(const t of myTakes().slice(0,G.set.length))takes.push(t?{clipId:t.clipId,res:t.res,lead:t.lead,sync:t.sync||0,fx:t.fx||'none',audio:await t.blob.arrayBuffer(),mime:t.mime,win:t.win||null,mine:t.mine||null,label:t.label||null}:null);
   while(takes.length<G.set.length)takes.push(null);
   const mine={avg:G.avgMe,takes:myTakes().map(t=>t&&{...t})};
   if(N.role==='host')hostResult(N.me,{avg:G.avgMe,takes:takes.map((t,i)=>t&&{...t,buf:mine.takes[i]&&mine.takes[i].buf})});
@@ -1689,10 +1713,12 @@ $('#clist').addEventListener('change',ev=>{const id=ev.target.dataset.on;if(!id)
 $('#editor').addEventListener('input',ev=>{const c=clipById(S.libId);if(!c)return;const t=ev.target;
   if(t.id==='cName'){c.name=t.value.trim()||'Untitled';saveClipSoon(c);clearTimeout(c._nt);c._nt=setTimeout(renderClipList,300);return}
   const row=t.closest('.cue');if(!row)return;const q=c.cues[+row.dataset.i];if(!q)return;const f=t.dataset.f;
+  if(f==='layer')return;
   if(f==='who'){const w=t.value.trim().slice(0,24);if(w)q.who=w;else delete q.who;saveClipSoon(c);return}delete q.w;if(f==='t')q.t=t.value;else{const n=parseFloat(t.value);if(isFinite(n)&&n>=0)q[f]=n}saveClipSoon(c)});
 $('#editor').addEventListener('change',async ev=>{const c=clipById(S.libId);if(!c)return;const t=ev.target;
   if(t.id==='pS'||t.id==='pE'){const s=parseFloat($('#pS').value),e=parseFloat($('#pE').value);if(isFinite(s)&&isFinite(e))setRegion(c,s,e);return}
   if(t.id==='subIn'){const f=t.files[0];t.value='';if(!f)return;try{const txt=await f.text();const sc=/\.txt$/i.test(f.name)?parseScript(txt):{cues:parseSubs(txt)};if(sc.bad){toast('Line '+sc.bad+' of the script isn’t right. Nothing was changed.');return}if(!sc.cues.length){toast('No timed lines found in that file');return}c.cues=sc.cues;saveClipSoon(c);if(sc.part&&(!c.dur||sc.part[0]<c.dur))setRegion(c,sc.part[0],sc.part[1]);renderCues();renderClipList();toast(sc.cues.length+' lines imported')}catch(err){toast('Couldn’t read that file')}return}
+  if(t.dataset.f==='layer'){const q=c.cues[+t.closest('.cue').dataset.i];if(q)setLayer(c,q,t.value)}
   if(t.closest('.cue')){c.cues.forEach(q=>{if(q.e<=q.s)q.e=q.s+0.5});if(t.dataset.f!=='t'){c.cues.sort((a,b)=>a.s-b.s);renderCues()}saveClipSoon(c);renderClipList()}});
 $('#editor').addEventListener('click',async ev=>{const c=clipById(S.libId);if(!c)return;const b=ev.target.closest('button');if(!b)return;
   
@@ -1769,7 +1795,7 @@ dbAll().then(async rows=>{rows.sort((a,b)=>(a.order||0)-(b.order||0));const medi
   for(const r of rows){const m=r.mid||r.id,blob=r.blob||media[m];if(!blob)continue;if(!urls[m])urls[m]=URL.createObjectURL(blob);S.clips.push({...r,mid:m,blob,holder:!!r.blob,cues:Array.isArray(r.cues)?r.cues:[],url:urls[m],on:r.on!==false})}
   for(const c of S.clips)if(!c.thumb||!c.dur){await makeThumb(c);dbPut(c)}
   if(cur()==='menu')renderMenu()});
-window.__VW=()=>N.game;window.__VT={FX,fxBuffer,computeSync,forgive,capPick,analyzeBuffer,scoreTake,scoreWin,decode,SCORE_CAL,snapCues,wordsToLines,capProgress,parseSubs,assignParts,guessSpeakers,splitLines,duplicateClip,speakersOf};window.__VP=S;window.__VN=N;window.__SV=SV;window.__VG=()=>G;window.__VL=()=>live.length;
+window.__VW=()=>N.game;window.__VT={layerVol,takeLines,FX,fxBuffer,computeSync,forgive,capPick,analyzeBuffer,scoreTake,scoreWin,decode,SCORE_CAL,snapCues,wordsToLines,capProgress,parseSubs,assignParts,guessSpeakers,splitLines,duplicateClip,speakersOf};window.__VP=S;window.__VN=N;window.__SV=SV;window.__VG=()=>G;window.__VL=()=>live.length;
 }
 </script>
 </body>
