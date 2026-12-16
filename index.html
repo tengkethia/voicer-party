@@ -106,7 +106,7 @@ input,select{font:inherit;font-size:16px;color:#111;background:#f1f1f1;border:1p
     <div class="panel">
       <h2>Clips</h2>
       <p class="hint">Videos or audio (mp4, webm, mp3, wav…). Add an .srt or .vtt with the same name to bring its captions. Clips stay saved in this browser.</p>
-      <div class="drop" id="drop"><input type="file" id="fileIn" multiple accept="video/*,audio/*,.srt,.vtt" hidden><button class="hi" id="bAdd">+ Add clips</button> <button id="bPublic">🌐 Public clips</button><p class="hint">or drop files here</p></div>
+      <div class="drop" id="drop"><input type="file" id="fileIn" multiple accept="video/*,audio/*,.srt,.vtt" hidden><button class="hi" id="bAdd">+ Add clips</button><p class="hint">or drop files here</p></div>
       <label class="check"><input type="checkbox" id="sAuto"> Auto-transcribe new clips</label>
       <div class="field"><label for="sAsr">Transcribe quality</label><select id="sAsr"><option value="tiny">Fast (about 40 MB download, once)</option><option value="base">Better (about 80 MB download, once)</option></select><p class="hint">Runs in your browser. Needs internet the first time. Uses the caption language from the Rules.</p></div>
       <div class="clist" id="clist"></div>
@@ -240,6 +240,7 @@ input,select{font:inherit;font-size:16px;color:#111;background:#f1f1f1;border:1p
       <div id="gRole"></div>
       <button class="rec" id="gRec">● Record</button>
       <button id="gWatch" hidden>▶ Rewatch with my voice</button>
+      <button id="gDl" hidden>⬇ Download my clip</button>
       <button class="hi" id="gNext">Next ▶</button>
       <p class="hint" id="gHint" style="text-align:center;margin:0"></p>
       <div class="gap"></div>
@@ -292,19 +293,7 @@ button,summary,select,label.check,.tile,.citem,.slot,.pcard,.chip,[role=button],
 button:disabled{cursor:not-allowed}input[type=text],input[type=number],input:not([type]){cursor:text}
 .cue{grid-template-columns:5.3em 5.3em 7.5em minmax(0,1fr) auto auto}
 @media(max-width:600px){.cue{grid-template-columns:1fr 1fr 1fr auto auto}.cue input[type=text]{grid-column:auto;grid-row:auto}.cue input[data-f=t]{grid-column:1/-1;grid-row:1}}
-#pub,#pubForm{position:fixed;inset:0;z-index:23;background:rgba(10,10,14,.92);display:grid;place-items:center;padding:16px;overflow:auto}
-#pubForm{z-index:24}#pub[hidden],#pubForm[hidden]{display:none}
-#pubQ{min-width:0;width:min(320px,60vw)}
-#pubPrev .bezel{width:min(100%,560px,calc((100vh - 520px)*1.6));min-width:240px;margin:0 auto}
-.pubcaprow{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 0}
-.pubcap{min-height:1.6em;text-align:center;font-size:17px;margin:0}
-.pubcap b{color:var(--cyan)}
 .pcard .who{font-size:12px;color:#ffd166;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pcard.hid{opacity:.65;border-color:#ff5c7a}
-.pfbox{max-width:540px;width:100%}.pfbox .field input{width:100%}
-.pfinfo{background:#1e1e22;border-radius:12px;padding:10px 12px;font-size:15px;margin:10px 0}
-.pfinfo .ln{color:#cfcfcf;font-size:13px;margin-top:4px;max-height:7.5em;overflow:auto}
-#pfProg{width:100%;height:14px}
 #pick{position:fixed;inset:0;z-index:22;background:rgba(10,10,14,.9);display:grid;place-items:center;padding:16px;overflow:auto}
 .pickbox{max-width:980px;width:100%;max-height:calc(100vh - 32px);display:flex;flex-direction:column}
 .pickhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
@@ -411,24 +400,6 @@ body[data-scr=menu] .brand{visibility:hidden}
 #toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:#111;border:2px solid var(--cyan);color:#fff;padding:10px 18px;border-radius:999px;z-index:30;max-width:92vw;text-align:center}
 </style>
 <div id="rw" hidden><div class="panel rwbox"><h3 id="rwTitle" style="text-align:center;margin-bottom:6px"></h3><div id="rwRate" style="text-align:center;margin-bottom:8px"></div><div class="bezel"><div class="screen"><video id="mvid" playsinline muted preload="auto"></video><div id="rwWho" hidden></div><div id="rwScore" class="mini" style="position:absolute;top:10px;right:10px;background:rgba(0,0,0,.65);padding:4px 14px;border-radius:12px;font-size:22px"></div></div></div><div class="capline" id="rwCap"><small class="wh"></small><span></span></div><div class="wavebox"><canvas id="rwave" aria-label="Waveform of this take"></canvas></div><div class="seg" id="rwSnd" role="group" aria-label="What to hear"><button data-snd="voice">🎙️ Voice only</button><button data-snd="music">🎵 Voice + music</button><button data-snd="clip">🎬 Voice + clip sound</button></div><div class="row2" style="justify-content:center;margin-top:14px"><button class="hi" id="rwPlay">▶ Play again</button><button id="rwClose">Close</button><span id="rwShow" class="row2" style="margin:0" hidden></span></div><div id="rwReact" hidden><button class="sm" data-react="😂" aria-label="React 😂">😂</button><button class="sm" data-react="👏" aria-label="React 👏">👏</button><button class="sm" data-react="🔥" aria-label="React 🔥">🔥</button><button class="sm" data-react="😮" aria-label="React 😮">😮</button><button class="sm" data-react="💀" aria-label="React 💀">💀</button><button class="sm" data-react="❤️" aria-label="React ❤️">❤️</button></div></div></div>
-<div id="pub" hidden role="dialog" aria-modal="true" aria-labelledby="pubTitle"><div class="panel pickbox">
-  <div class="pickhead"><h2 id="pubTitle">🌐 Public clips</h2><div class="row2" style="margin:0"><input id="pubQ" type="search" placeholder="Search titles, lines, characters…" aria-label="Search public clips"><button class="sm" id="pubRefresh" title="Refresh">⟳</button><button class="sm" id="pubClose">✕ Close</button></div></div>
-  <p class="hint" id="pubNote">Clips that players have shared. Add one to your clips to play it, or download the video and its captions. Use 🚩 Report for anything hurtful, or if it’s your video and you want it removed.</p>
-  <div id="pubPrev" hidden><div class="bezel"><div class="screen"><video id="pubVid" playsinline controls preload="metadata"></video></div></div><div class="pubcaprow"><p class="pubcap" id="pubCap" aria-live="off"></p><button class="sm" id="pubPrevX">■ Stop</button></div></div>
-  <div class="pgrid" id="pubGrid"></div>
-  <div class="row2 pkfoot" id="pubFoot"></div>
-</div></div>
-<div id="pubForm" hidden role="dialog" aria-modal="true" aria-labelledby="pfTitle"><div class="panel pfbox">
-  <h2 id="pfTitle">🌐 Publish clip</h2>
-  <div class="field"><label for="pfName">Title</label><input id="pfName" maxlength="60"></div>
-  <div class="field"><label for="pfBy">Your name</label><input id="pfBy" maxlength="24"></div>
-  <div class="pfinfo" id="pfInfo"></div>
-  <label class="check"><input type="checkbox" id="pfOk"> I’m okay with anyone watching and downloading this clip, and it has nothing private or hurtful in it.</label>
-  <p class="hint">Clips from movies or shows: keep them short. The video’s owner can ask for it to be removed.</p>
-  <progress id="pfProg" max="1" value="0" hidden></progress>
-  <p class="status" id="pfStatus" aria-live="polite"></p>
-  <div class="foot" style="margin-top:12px"><button class="hi" id="pfGo">🌐 Publish</button><button id="pfCancel">Cancel</button></div>
-</div></div>
 <div id="pick" hidden><div class="panel pickbox"><div class="pickhead"><h2 id="pkTitle"></h2><div id="pkTabs"></div></div><p class="hint" id="pkHint"></p><div class="pkprev" id="pkPrev" hidden><div class="bezel"><div class="screen"><video id="pkVid" playsinline preload="auto"></video></div></div></div><div class="pgrid" id="pkGrid"></div><div class="row2 pkfoot"><button class="sm" id="pkAdd">＋ Add clips</button><button class="sm" id="pkRand">🎲 Random</button><span class="muted" id="pkCount"></span><span style="flex:1"></span><button id="pkCancel">Cancel</button><button class="hi" id="pkDone">Done</button></div></div></div>
 <div id="pass" hidden><div class="card panel" id="passCard"></div></div>
 <div id="toast" hidden></div>
@@ -442,6 +413,8 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const fmt=t=>String(Math.round(+t||0));
+const t2=t=>(Math.round((+t||0)*100)/100).toFixed(2);
+const fileBase=t=>String(t||'').replace(/[\\/:*?"<>|\u0000-\u001f]+/g,'').replace(/\s+/g,' ').trim().slice(0,50)||'clip';
 const clamp=x=>Math.max(0,Math.min(1,x));
 const v=$('#vid');
 let lv=null;
@@ -527,6 +500,17 @@ function parseSubs(txt){const out=[];for(const b of txt.replace(/\r/g,'').split(
   let t=raw.replace(/<[^>]+>/g,'').replace(/\{[^}]+\}/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').trim();
   if(!who){const m=t.match(/^([A-Z][A-Za-z0-9'.-]*(?: [A-Z][A-Za-z0-9'.-]*){0,2}|[A-Z0-9][A-Z0-9 '.-]{1,23}):\s+(\S.*)$/);if(m&&m[1].length<=24&&!/^(Note|Warning|Chapter|Part)$/i.test(m[1])){who=m[1].trim();t=m[2]}}
   if(isFinite(s)&&isFinite(e)&&e>s)out.push({s,e,t,...(who?{who:who.slice(0,24)}:{})})}return out.sort((a,b)=>a.s-b.s)}
+
+/* readable script file: "start - end | character | line", times in seconds */
+function scriptOf(c){const [s,e]=segOf(c);const one=x=>String(x||'').replace(/[\r\n]+/g,' ');
+  return ['# Voicer Party script: '+one(c.name),'# start - end | character | what is said   (times are in seconds)','PART '+t2(s)+' - '+t2(e),
+    ...c.cues.map(q=>t2(q.s)+' - '+t2(q.e)+' | '+one(q.who).replace(/\|/g,'/')+' | '+one(q.t))].join('\n')+'\n'}
+function parseScript(txt){const cues=[];let part=null;const L=txt.replace(/^\uFEFF/,'').split(/\r?\n/);
+  for(let i=0;i<L.length;i++){const l=L[i].trim();if(!l||l.startsWith('#'))continue;
+    const p=l.match(/^PART\s+([\d:.,]+)\s*-\s*([\d:.,]+)$/i),m=p||l.match(/^([\d:.,]+)\s*-\s*([\d:.,]+)\s*\|([^|]*)\|(.*)$/);if(!m)return {bad:i+1,cues:[]};
+    const s=parseTime(m[1]),e=parseTime(m[2]);if(!(isFinite(s)&&isFinite(e)&&e>s))return {bad:i+1,cues:[]};
+    if(p)part=[s,e];else{const who=m[3].trim().slice(0,24);cues.push({s,e,t:m[4].trim().slice(0,300),...(who?{who}:{})})}}
+  return {cues:cues.sort((a,b)=>a.s-b.s),part}}
 
 /* ---------- audio analysis ---------- */
 const HOPS=320,WIN=640,SR=16000;
@@ -732,6 +716,7 @@ async function runAsrQueue(){if(asrBusy)return;asrBusy=true;
       if(!cues)cues=out.chunks.map(ch=>{const a=(Number(ch.ts&&ch.ts[0])||0)+s;let b=Number(ch.ts&&ch.ts[1]);b=isFinite(b)?b+s:Math.min(e,a+3);if(b<=a)b=Math.min(e,a+1);return {s:a,e:Math.min(b,e),t:String(ch.t||'').trim()}}).filter(q=>q.t&&!/^\[.*\]$|^\(.*\)$/.test(q.t)&&q.e>q.s);
       if(!cues.length&&out.text.trim())cues=[{s,e,t:out.text.trim()}];
       if(!wordMode){const an=await analyzeClip(c);if(an)cues=snapCues(cues,an)}
+      cues=cues.map(q=>({...q,s:+t2(q.s),e:+t2(q.e)}));
       if(!clipById(c.id))continue;
       if(!cues.length){c.asr='failed';setAsrStatus(c,'No speech found in this part. Type the lines yourself.')}
       else{const [s2,e2]=segOf(c);c.cues=c.cues.filter(q=>!(q.e>s2&&q.s<e2)).concat(cues).sort((a,b)=>a.s-b.s);c.asr='done';setAsrStatus(c,'Transcribed '+cues.length+' line'+(cues.length>1?'s':'')+'. Check them and fix any mistakes.');saveClipSoon(c)}
@@ -766,10 +751,10 @@ function renderEditor(){const el=$('#editor');const c=clipById(S.libId);
   <div class="wavebox"><canvas id="lwave" tabindex="0" aria-label="Clip waveform. Drag to choose the part to voice."></canvas></div>
   <p class="hint">Click or drag on the wave to preview from that spot. To change the part, drag the blue handles or use the Set start / Set end buttons.</p>
   <div class="row2"><button class="sm" id="pPlay">▶ Play from here</button><button class="sm" id="pSetS">⟦ Set start here</button><button class="sm" id="pSetE">Set end here ⟧</button><span class="muted" id="pTime"></span></div>
-  <div class="row2"><label for="pS">Start</label><input type="number" id="pS" step="0.1" min="0" value="${fmt(s)}"><label for="pE">End</label><input type="number" id="pE" step="0.1" min="0" value="${fmt(e)}"><button class="sm hi" id="pPrev">▶ Preview part</button><button class="sm" id="pWhole">Whole clip</button></div>
-  <div class="row2"><button class="sm" id="pDup" title="Make a copy of this clip, then move its part">⧉ Duplicate</button><button class="sm" id="pSplit" title="Cut the part in two at the red play line">✂ Split here</button><button class="sm" id="pLines" title="Make a separate clip for every voice line">✂ One clip per line</button><button class="sm hi" id="pPub" title="Share this clip, with its lines and characters, so anyone can play or download it">${c.pubId?'✓ Published · again':'🌐 Publish'}</button></div>
+  <div class="row2"><label for="pS">Start</label><input type="number" id="pS" step="0.01" min="0" value="${t2(s)}"><label for="pE">End</label><input type="number" id="pE" step="0.01" min="0" value="${t2(e)}"><button class="sm hi" id="pPrev">▶ Preview part</button><button class="sm" id="pWhole">Whole clip</button></div>
+  <div class="row2"><button class="sm" id="pDup" title="Make a copy of this clip, then move its part">⧉ Duplicate</button><button class="sm" id="pSplit" title="Cut the part in two at the red play line">✂ Split here</button><button class="sm" id="pLines" title="Make a separate clip for every voice line">✂ One clip per line</button></div>
   <h3 style="margin:16px 0 6px;font-size:18px">Voice lines (captions)</h3>
-  <div class="row2"><button class="sm hi" id="tAsr"${working?' disabled':''}>${working?'Transcribing…':'🤖 Auto-transcribe this part'}</button><button class="sm" id="tImport">Import .srt/.vtt</button><button class="sm" id="tAdd">+ Line</button><button class="sm" id="tSync" title="Moves each line to where the voice really starts and stops">⟲ Sync lines to voice</button><button class="sm" id="tWho" title="Guesses who says each line from how high or low the voice is">🎭 Guess characters</button><input type="file" id="subIn" accept=".srt,.vtt" hidden></div>
+  <div class="row2"><button class="sm hi" id="tAsr"${working?' disabled':''}>${working?'Transcribing…':'🤖 Auto-transcribe this part'}</button><button class="sm" id="tExport" title="Save the lines as a text file you can read and edit">📤 Export script</button><button class="sm" id="tImport" title="Load a script .txt, .srt or .vtt file">📥 Import script</button><button class="sm" id="tAdd">+ Line</button><button class="sm" id="tSync" title="Moves each line to where the voice really starts and stops">⟲ Sync lines to voice</button><button class="sm" id="tWho" title="Guesses who says each line from how high or low the voice is">🎭 Guess characters</button><input type="file" id="subIn" accept=".txt,.srt,.vtt" hidden></div>
   <p class="status" id="asrStatus" aria-live="polite">${esc(c.asrMsg||'')}</p>
   <div class="cues" id="cues"></div>`;
   lv=$('#lvid');lv.src=c.url;
@@ -780,10 +765,10 @@ function renderEditor(){const el=$('#editor');const c=clipById(S.libId);
   bindRegion(cv,c)}
 function renderCues(){const c=clipById(S.libId),box=$('#cues');if(!c||!box)return;const [s,e]=segOf(c);
   const names=[...new Set(c.cues.map(q=>q.who).filter(Boolean))];
-  box.innerHTML=c.cues.length?`<datalist id="whoList">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`+c.cues.map((q,i)=>`<div class="cue${q.e<=s||q.s>=e?' out':''}" data-i="${i}"><input type="number" step="0.01" min="0" value="${fmt(q.s)}" data-f="s" aria-label="Line ${i+1} start"><input type="number" step="0.01" min="0" value="${fmt(q.e)}" data-f="e" aria-label="Line ${i+1} end"><input type="text" list="whoList" value="${esc(q.who||'')}" data-f="who" maxlength="24" placeholder="Who?" aria-label="Line ${i+1} character"><input type="text" value="${esc(q.t)}" data-f="t" placeholder="What is said…" aria-label="Line ${i+1} text"><button class="sm" data-jump="${i}" aria-label="Play line ${i+1}">▶</button><button class="sm" data-qdel="${i}" aria-label="Delete line ${i+1}">✕</button></div>`).join('')+'<p class="hint">Faded lines are outside the chosen part and won’t be used. “Who?” is the character saying the line: players can pick one character to voice.</p>':'<p class="muted">No lines yet. Without lines, players are judged on timing and pitch only.</p>'}
+  box.innerHTML=c.cues.length?`<datalist id="whoList">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`+c.cues.map((q,i)=>`<div class="cue${q.e<=s||q.s>=e?' out':''}" data-i="${i}"><input type="number" step="0.01" min="0" value="${t2(q.s)}" data-f="s" aria-label="Line ${i+1} start"><input type="number" step="0.01" min="0" value="${t2(q.e)}" data-f="e" aria-label="Line ${i+1} end"><input type="text" list="whoList" value="${esc(q.who||'')}" data-f="who" maxlength="24" placeholder="Who?" aria-label="Line ${i+1} character"><input type="text" value="${esc(q.t)}" data-f="t" placeholder="What is said…" aria-label="Line ${i+1} text"><button class="sm" data-jump="${i}" aria-label="Play line ${i+1}">▶</button><button class="sm" data-qdel="${i}" aria-label="Delete line ${i+1}">✕</button></div>`).join('')+'<p class="hint">Faded lines are outside the chosen part and won’t be used. “Who?” is the character saying the line: players can pick one character to voice.</p>':'<p class="muted">No lines yet. Without lines, players are judged on timing and pitch only.</p>'}
 function setRegion(c,s,e){const d=c.dur||e;s=Math.max(0,Math.min(s,d));e=Math.max(0,Math.min(e,d));if(e<s)[s,e]=[e,s];if(e-s<0.3){e=Math.min(d,s+0.3);s=Math.max(0,e-0.3)}
   c.start=s;c.end=e;saveClipSoon(c);const cv=$('#lwave');if(cv&&cv._opts){cv._opts.sel=[s,e];cv._static=null}
-  const ps=$('#pS'),pe=$('#pE');if(ps)ps.value=fmt(s);if(pe)pe.value=fmt(e);renderCues();clearTimeout(c._tt);c._tt=setTimeout(()=>makeThumb(c).then(()=>{saveClipSoon(c);if(cur()==='lib')renderClipList()}),500)}
+  const ps=$('#pS'),pe=$('#pE');if(ps)ps.value=t2(s);if(pe)pe.value=t2(e);renderCues();clearTimeout(c._tt);c._tt=setTimeout(()=>makeThumb(c).then(()=>{saveClipSoon(c);if(cur()==='lib')renderClipList()}),500)}
 function bindRegion(cv,c){let mode=null;
   const tAt=ev=>{const r=cv.getBoundingClientRect();const o=cv._opts;return o.t0+clamp((ev.clientX-r.left)/r.width)*(o.t1-o.t0)};
   const scrub=t=>{if(lv){lv.currentTime=t;S.libEnd=0}};
@@ -910,13 +895,13 @@ async function record(){const c=gameClip();if(!c||S.busy)return;const W=curWin()
   try{await v.play()}catch(err){mr.stop();await stopSR(sr);S.busy=false;renderControls();toast('The video couldn’t play');return}
   const t1=performance.now();S.recording=true;S.segEnd=e;$('#recdot').hidden=false;$('#meter').hidden=false;
   live=[];liveMax=0.05;{const cv=$('#gwave');if(cv&&cv._opts&&cv._opts.rec){cv._opts={...cv._opts,rec:null};cv._static=null;paintWave(cv,null)}}
-  recCtl={mr,stopped,sr,chunks,lead:(t1-t0)/1000+(+S.settings.latency||0)/1000,clipId:c.id,idx:G.idx,key:G.key,win:W?W.win:null,label:W?W.label:null};
+  recCtl={mr,stopped,sr,chunks,lead:(t1-t0)/1000+(+S.settings.latency||0)/1000,clipId:c.id,idx:G.idx,key:G.key,win:W?W.win:null,mine:W?W.mine:null,label:W?W.label:null};
   netStatus('recording');renderControls();renderSide()}
 async function finishRecording(){if(!S.recording||finishing||!recCtl)return;finishing=true;const ctl=recCtl;
   try{v.pause();await sleep(250);ctl.mr.stop();await ctl.stopped;S.recording=false;S.segEnd=0;$('#recdot').hidden=true;$('#meter').hidden=true;showJudging();renderSide();
     const heard=await stopSR(ctl.sr);const blob=new Blob(ctl.chunks,{type:ctl.mr.mimeType||'audio/webm'});const c=clipById(ctl.clipId);
     let buf=null,an=null;try{buf=await decode(blob);an=await analyzeBuffer(buf)}catch(err){console.warn('decode failed',err)}
-    const orig=c?await analyzeClip(c):null;const res=ctl.win&&ctl.win.length?scoreWin(orig,an,ctl.lead,c,heard,ctl.win):scoreTake(orig,an,ctl.lead,c,heard);res.raw=res.overall;res.overall=forgive(res.overall);
+    const orig=c?await analyzeClip(c):null;const res=ctl.win&&ctl.win.length?scoreWin(orig,an,ctl.lead,Array.isArray(ctl.mine)?{...c,cues:mineCues(c,ctl)}:c,heard,ctl.win):scoreTake(orig,an,ctl.lead,c,heard);res.raw=res.overall;res.overall=forgive(res.overall);
     const sync=computeSync(orig,an,ctl.lead,c,ctl.win);const old=(G&&G.takes[ctl.key]||[])[ctl.idx];
     if(G&&G.key===ctl.key){(G.takes[ctl.key]||(G.takes[ctl.key]=[]))[ctl.idx]={clipId:ctl.clipId,res,heard,lead:ctl.lead,sync,blob,buf,an,mime:blob.type,win:ctl.win,label:ctl.label,fx:old&&old.fx||'none'}}
   }catch(err){console.error(err);toast('Something went wrong. Try recording again.')}
@@ -931,14 +916,14 @@ function computeSync(orig,rec,lead,c,win){try{if(!orig||!rec||!c)return 0;const 
   if(bv<0.25||bv-v0<0.04)return 0;return +(best*hop).toFixed(3)}catch(e){return 0}}
 const forgive=x=>x>0?100*Math.pow(Math.min(100,x)/100,0.75):0;
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
-async function saveDub(btn){const t=curTake(),c=gameClip();if(!t||!t.buf||!c||S.busy)return;
+async function saveDub(){const t=curTake(),c=gameClip();if(!t||!t.buf||!c||S.busy)return;
   const cap=v.captureStream?v.captureStream():v.mozCaptureStream?v.mozCaptureStream():null;
-  if(!cap||!window.MediaRecorder){toast('This browser can’t export video. Saving your voice instead.');download(t.blob,'my-voice.webm');return}
+  if(!cap||!window.MediaRecorder){toast('This browser can’t export video. Saving your voice instead.');download(t.blob,'my-voice.'+(/mp4/.test(t.blob.type)?'m4a':/ogg/.test(t.blob.type)?'ogg':'webm'));return}
   const dest=getAC().createMediaStreamDestination();S.busy=true;hideScore();toast('Saving your dub… it plays once while recording');renderControls();
   try{const ok=await playDub(t,dest);if(!ok)throw new Error('play');
     const mr=new MediaRecorder(new MediaStream([...cap.getVideoTracks(),...dest.stream.getAudioTracks()]));const ch=[];mr.ondataavailable=ev=>{if(ev.data.size)ch.push(ev.data)};const done=new Promise(r=>mr.onstop=r);mr.start(250);
     await new Promise(r=>{const end=()=>{v.removeEventListener('ended',end);v.removeEventListener('pause',end);r()};v.addEventListener('ended',end);v.addEventListener('pause',end)});
-    mr.stop();await done;download(new Blob(ch,{type:mr.mimeType||'video/webm'}),(c.name+'-dub.webm').replace(/[^\w .-]/g,'_'));toast('Dub saved')}
+    mr.stop();await done;download(new Blob(ch,{type:mr.mimeType||'video/webm'}),fileBase(c.name.replace(/\//g,' of '))+'-dub.'+(/mp4/.test(mr.mimeType)?'mp4':'webm'));toast('Dub saved')}
   catch(err){toast('Couldn’t save the dub')}finally{S.busy=false;stopPlayback();afterDub()}}
 let voiceSrc=null;
 async function playVoice(take){try{if(voiceSrc){try{voiceSrc.stop()}catch(e){}voiceSrc=null}if(!take)return;
@@ -966,7 +951,7 @@ function drawLive(cv){const o=cv._opts;if(!o||!live.length)return;const g=cv.get
 function hideScore(){$('#score').hidden=true}
 function showJudging(){const el=$('#score');el.innerHTML='<b style="font-size:clamp(24px,4vw,36px)">Judging…</b>';el.hidden=false}
 function showScore(take){const el=$('#score');if(!take||!take.res||!G)return hideScore();const p=take.res.overall;const last=isLastStep();
-  el.innerHTML=`<h4>Results</h4><b>${fmt(p)}%</b><span class="q">${esc(quip(p))}</span><div class="acts"><button class="hi" data-sc="rw">▶ Rewatch</button><button data-sc="voice" title="Hear only your voice, no clip sound">🎙️ Voice only</button><button data-sc="again">↻ Try again</button><button data-sc="next">${last?'Finish ▶':'Next ▶'}</button></div><button class="sm" data-sc="save">Save dub video</button><div class="fxrow"><span>Voice effect:</span>${Object.entries(FX).map(([k,n])=>`<button class="chip sm${(take.fx||'none')===k?' on':''}" data-fx="${k}">${n}</button>`).join('')}</div>`;el.hidden=false;sfx(p>=60?'good':p>=30?'pop':'bad')}
+  el.innerHTML=`<h4>Results</h4><b>${fmt(p)}%</b><span class="q">${esc(quip(p))}</span><div class="acts"><button class="hi" data-sc="rw">▶ Rewatch</button><button data-sc="voice" title="Hear only your voice, no clip sound">🎙️ Voice only</button><button data-sc="again">↻ Try again</button><button data-sc="next">${last?'Finish ▶':'Next ▶'}</button></div><div class="fxrow"><span>Voice effect:</span>${Object.entries(FX).map(([k,n])=>`<button class="chip sm${(take.fx||'none')===k?' on':''}" data-fx="${k}">${n}</button>`).join('')}</div>`;el.hidden=false;sfx(p>=60?'good':p>=30?'pop':'bad')}
 async function rewatch(voiceOnly){const t=curTake();if(!t||S.busy)return;hideScore();const ok=await playDub(t,null,{voiceOnly:voiceOnly===true});if(!ok)showScore(t)}
 function afterDub(){if(cur()==='game'&&curTake()&&!S.recording&&!S.busy)showScore(curTake())}
 const RW={clip:null,takes:[],mix:null,end:0};const mv=$('#mvid');
@@ -1007,8 +992,8 @@ function capPick(list0,t){const list=list0.filter(q=>q.t).sort((a,b)=>a.s-b.s);l
     if(t>=q.s-CAP_LEAD&&t<hold)idx=i}
   if(idx>=0)return {cue:list[idx],next:false};
   const up=list.find(q=>q.s>t);return {cue:up||null,next:!!up}}
-function drawCap(t,c=gameClip(),el=$('#cap'),win=null){const sp=el.querySelector('span'),wh=el.querySelector('.wh');let cue=null,next=false;
-  if(c){const pk=capPick(cuesIn(c),t);cue=pk.cue;next=pk.next}
+function drawCap(t,c=gameClip(),el=$('#cap'),win=null,only=null){const sp=el.querySelector('span'),wh=el.querySelector('.wh');let cue=null,next=false;
+  if(c){const pk=capPick(only||cuesIn(c),t);cue=pk.cue;next=pk.next}
   if(!cue){if(sp.textContent){sp.textContent='';el.dataset.k='';if(wh)wh.textContent=''}return}
   const k=cue.s+'|'+cue.t;if(el.dataset.k!==k){sp.textContent='“'+cue.t+'”';if(wh)wh.textContent=cue.who||'';el.dataset.k=k}
   el.classList.toggle('next',next);el.classList.toggle('oth',!next&&!!win&&!inWin(win,(cue.s+cue.e)/2,0));const L=cue.t.length;sp.style.setProperty('--p',next?'0%':((1+capProgress(cue,t)*L)/(L+2)*100).toFixed(1)+'%')}
@@ -1020,6 +1005,7 @@ function renderControls(){if(!G)return;const c=gameClip(),t=curTake(),busy=S.bus
   const h=$('#gHear');h.textContent=playing?'■ Stop':'▶ Hear clip';h.disabled=!c||(busy&&!playing);
   const r=$('#gRec');r.textContent=S.listening?'⏭ Skip & record':S.recording?'■ Stop recording':(t?'↻ Record again':'● Record');r.disabled=!c||(busy&&!S.recording&&!S.listening);
   const w=$('#gWatch');w.hidden=!t||!t.buf;w.disabled=busy;
+  const dl=$('#gDl');dl.hidden=w.hidden;dl.disabled=busy;
   const W=curWin(),idle=!!W&&!W.win.length;if(idle){r.disabled=true;r.textContent='● Record'}document.querySelectorAll('#gRole button').forEach(b=>b.disabled=busy);
   $('#gNext').disabled=busy;$('#gNext').textContent=last?(G.mode==='online'?'Finish ✓':'Finish ▶'):'Next ▶';$('#gMic').disabled=busy;
   const online=G.mode==='online',wantFin=online&&last&&(!!t||isIdle());$('#gNext').classList.toggle('nudge',wantFin&&!busy);
@@ -1034,7 +1020,7 @@ function renderGame(){if(!G)return;const c=gameClip();
 function speakersSrc(c){if(!c.src||!c.srcSeg)return speakersOf(c);const s=[];for(const q of c.cues)if(q.who&&q.e>c.srcSeg[0]&&q.s<c.srcSeg[1]&&!s.includes(q.who))s.push(q.who);return s}
 const pickKey=(c,i)=>c&&c.src?'s:'+c.src:i;
 function winAt(i){if(!G)return null;const c=clipById(G.set[i]);if(!c)return null;
-  if(G.together){const p=((G.parts||{})[G.key]||[])[i];return p&&Array.isArray(p.win)?{win:p.win,label:p.label}:null}
+  if(G.together){const p=((G.parts||{})[G.key]||[])[i];return p&&Array.isArray(p.win)?{win:p.win,label:p.label,mine:p.mine}:null}
   return null;const pk=((G.pick||{})[G.key]||{})[pickKey(c,i)];if(!pk||!speakersSrc(c).includes(pk))return null;
   if(c.src)return cuesIn(c).some(q=>q.who===pk)?null:{win:[],label:'Watching'};
   return {win:winFor(c,[pk]),label:pk}}
@@ -1046,11 +1032,11 @@ function renderRole(){const el=$('#gRole');const c=gameClip();if(!G||!c){el.inne
   el.innerHTML='<span class="lbl">'+(W&&!W.win.length?'Not your character’s line. Press '+(isLastStep()?'Finish':'Next')+'.':'Who do you voice?')+'</span>'+['',...sp].map(n=>`<button class="chip${n===pk?' on':''}" data-role="${esc(n)}">${n?esc(n):'Everyone'}</button>`).join('')}
 function loop(){
   const sc=cur();
-  if(sc==='game'){const t=v.currentTime||0;const W=G?curWin():null;drawCap(t,gameClip(),$('#cap'),W&&W.win);if(dub&&dub.mix)mixTick(dub.mix,t);if(S.recording&&recCtl&&recCtl.win)setElGain(v,inWin(recCtl.win,t)?(+S.settings.guide||0):1);if(S.segEnd&&!v.paused&&t>=S.segEnd){if(S.recording)finishRecording();else{const wd=!!dub;stopPlayback();if(wd)afterDub()}}
+  if(sc==='game'){const t=v.currentTime||0;const W=G?curWin():null;drawCap(t,gameClip(),$('#cap'),W&&W.win,mineCues(gameClip(),W));if(dub&&dub.mix)mixTick(dub.mix,t);if(S.recording&&recCtl&&recCtl.win)setElGain(v,inWin(recCtl.win,t)?(+S.settings.guide||0):1);if(S.segEnd&&!v.paused&&t>=S.segEnd){if(S.recording)finishRecording();else{const wd=!!dub;stopPlayback();if(wd)afterDub()}}
     const gw=$('#gwave');paintWave(gw,(!v.paused||S.recording)?t:null);
     if(S.recording&&analyser){const pk=sampleLive();drawLive(gw);$('#meter i').style.height=Math.min(100,pk*140)+'%'}}
   if(!$('#rw').hidden){const t=mv.currentTime||0;if(RW.mix)mixTick(RW.mix,t);rwWhoTick(t);drawCap(t,RW.clip,$('#rwCap'),RW.takes.length===1?RW.takes[0].win:null);if(RW.end&&!mv.paused&&t>=RW.end)stopRw();paintWave($('#rwave'),!mv.paused?t:null)}
-  else if(sc==='lib'&&lv&&lv.isConnected){const t=lv.currentTime||0;if(S.libEnd&&!lv.paused&&t>=S.libEnd){lv.pause();S.libEnd=0}paintWave($('#lwave'),t);const pt=$('#pTime'),pp=$('#pPlay');if(pt){const tx='At '+t.toFixed(1)+'s';if(pt.textContent!==tx)pt.textContent=tx}if(pp){const tx=lv.paused?'▶ Play from here':'❚❚ Pause';if(pp.textContent!==tx)pp.textContent=tx}
+  else if(sc==='lib'&&lv&&lv.isConnected){const t=lv.currentTime||0;if(S.libEnd&&!lv.paused&&t>=S.libEnd){lv.pause();S.libEnd=0}paintWave($('#lwave'),t);const pt=$('#pTime'),pp=$('#pPlay');if(pt){const tx='At '+t.toFixed(2)+'s';if(pt.textContent!==tx)pt.textContent=tx}if(pp){const tx=lv.paused?'▶ Play from here':'❚❚ Pause';if(pp.textContent!==tx)pp.textContent=tx}
     const c=clipById(S.libId);if(c){const rows=document.querySelectorAll('.cue');if(rows.length===c.cues.length)c.cues.forEach((q,i)=>rows[i].classList.toggle('live',!lv.paused&&t>=q.s&&t<=q.e))}}
   requestAnimationFrame(loop)}
 
@@ -1060,7 +1046,7 @@ function pickSet(pool,k){const a=[...pool].sort(()=>Math.random()-.5).map(c=>c.i
 /* Line by line: each voice line becomes its own short game clip (same video, nothing saved) */
 function lineClips(c){const lines=cuesIn(c).filter(q=>q.t);if(lines.length<2)return null;const [s0,e0]=segOf(c);
   return lines.map((q,i)=>{const pv=lines[i-1],nx=lines[i+1];let a=Math.max(s0,q.s-0.25),b=Math.min(e0,q.e+0.35);if(pv&&pv.e<=q.s)a=Math.max(a,(pv.e+q.s)/2);if(nx&&nx.s>=q.e)b=Math.min(b,(q.e+nx.s)/2);if(b-a<0.4)b=Math.min(e0,a+0.4);
-    const d={id:uid(),mid:mk(c),name:c.name+' · line '+(i+1)+'/'+lines.length,blob:c.blob,url:c.url,type:c.type,cues:c.cues.map(x=>({...x,...(x.w?{w:x.w.map(w=>({...w}))}:{})})),start:+a.toFixed(3),end:+b.toFixed(3),dur:c.dur,thumb:c.thumb,on:false,remote:true,temp:true,src:c.id,srcSeg:[s0,e0],lineNo:i+1,lineOf:lines.length};
+    const d={id:uid(),mid:mk(c),name:c.name+' · line '+(i+1)+'/'+lines.length,blob:c.blob,url:c.url,type:c.type,cues:c.cues.map(x=>({...x,...(x.w?{w:x.w.map(w=>({...w}))}:{})})),start:+a.toFixed(3),end:+b.toFixed(3),dur:c.dur,thumb:c.thumb,on:false,remote:true,temp:true,src:c.id,srcSeg:[s0,e0],lineCue:c.cues.indexOf(q),lineNo:i+1,lineOf:lines.length};
     S.clips.push(d);return d.id})}
 function expandLines(ids,clear=true){if(clear)S.clips=S.clips.filter(c=>!c.temp);if(S.settings.split==='whole')return ids;const out=[];
   for(const id of ids){const c=clipById(id);const l=c&&!c.temp?lineClips(c):null;if(l)out.push(...l);else out.push(id)}return out.slice(0,60)}
@@ -1074,23 +1060,29 @@ function stitch(gr,ids,takes){if(!takes)return [];if(!gr.src)return gr.idxs.map(
 
 /* Together mode casting: players choose which characters (speaker names) they voice */
 const OTHER='Other lines';
-function castChars(ids){const m=new Map();for(const id of ids){const c=clipById(id);if(!c)continue;for(const q of cuesIn(c)){if(!q.t)continue;const n=q.who||OTHER;if(!m.has(n))m.set(n,{name:n,lines:0,sample:q.t});m.get(n).lines++}}
+/* a line-by-line game clip stands for one line only, even if other lines share its seconds */
+const ownCues=c=>c.temp&&c.cues[c.lineCue]?[c.cues[c.lineCue]]:cuesIn(c).filter(q=>q.t);
+/* the lines you voice on this clip. null means no filter */
+function mineCues(c,W){if(!c||!W)return null;if(W.win&&!W.win.length)return [];return Array.isArray(W.mine)?W.mine.map(i=>c.cues[i]).filter(Boolean):null}
+function castChars(ids){const m=new Map();for(const id of ids){const c=clipById(id);if(!c)continue;for(const q of ownCues(c)){const n=q.who||OTHER;if(!m.has(n))m.set(n,{name:n,lines:0,sample:q.t});m.get(n).lines++}}
   const arr=[...m.values()];return arr.some(x=>x.name!==OTHER)?arr.slice(0,24):[]}
 function partsFromClaims(ids,pids,claims){const out={};pids.forEach(p=>out[p]=[]);
   ids.forEach(id=>{const c=clipById(id);pids.forEach(p=>{if(!c){out[p].push({win:[],label:'Watching'});return}const mine=Object.keys(claims).filter(n=>String(claims[n])===String(p));const [s0,e0]=segOf(c);
-    const qs=cuesIn(c).filter(q=>q.t&&mine.includes(q.who||OTHER));out[p].push(qs.length?{win:qs.map(q=>[+Math.max(s0,q.s).toFixed(3),+Math.min(e0,q.e).toFixed(3)]),label:[...new Set(qs.map(q=>q.who||OTHER))].join(', ')}:{win:[],label:'Watching'})})});return out}
+    const qs=ownCues(c).filter(q=>mine.includes(q.who||OTHER));out[p].push(qs.length?{win:qs.map(q=>[+Math.max(s0,q.s).toFixed(3),+Math.min(e0,q.e).toFixed(3)]),label:[...new Set(qs.map(q=>q.who||OTHER))].join(', '),mine:qs.map(q=>c.cues.indexOf(q))}:{win:[],label:'Watching'})})});return out}
 function castCard(ch,owner,mine,extra){return `<div class="castcard${mine?' mine':''}${owner&&!mine?' taken':''}"><span class="cname">${esc(ch.name)}</span><span class="cline">“${esc(ch.sample.length>70?ch.sample.slice(0,69)+'…':ch.sample)}”</span><span class="ccount">${ch.lines} line${ch.lines>1?'s':''}</span>${extra}</div>`}
 
 /* Together: split each clip's characters (or its lines) between the players, rotating so everyone gets turns */
 function assignParts(ids,pids){const out={};pids.forEach(p=>out[p]=[]);const P=pids.length;const who={};let nWho=0;
   ids.forEach((id,i)=>{const c=clipById(id);if(!c||!P){pids.forEach(p=>out[p].push({win:null,label:'Everything'}));return}
-    const [s0,e0]=segOf(c);let roles=speakersOf(c).map(n=>({label:n,win:winFor(c,[n])}));
-    if(c.temp&&roles.length){const got=pids.map(()=>({labels:[],win:[]}));for(const r of roles){if(!(r.label in who))who[r.label]=(nWho++)%P;const g=got[who[r.label]];g.labels.push(r.label);g.win.push(...r.win)}
-      pids.forEach((p,k)=>{const g=got[k];out[p].push(g.win.length?{win:g.win.sort((a,b)=>a[0]-b[0]),label:g.labels.join(', ')}:{win:[],label:'Watching'})});return}
-    if(roles.length<2){const lines=cuesIn(c).filter(q=>q.t);roles=lines.length>=2&&P>1?lines.map((q,j)=>({label:'Line '+(j+1),win:[[Math.max(s0,q.s),Math.min(e0,q.e)]]})):[{label:'Everything',win:null}]}
-    const got=pids.map(()=>({labels:[],win:[],whole:false}));
-    roles.forEach((r,j)=>{const g=got[(j+i)%P];g.labels.push(r.label);if(r.win===null)g.whole=true;else g.win.push(...r.win)});
-    pids.forEach((p,k)=>{const g=got[k];out[p].push(g.whole?{win:null,label:'Everything'}:g.win.length?{win:g.win.sort((a,b)=>a[0]-b[0]),label:g.labels.join(', ')}:{win:[],label:'Watching'})})});
+    const [s0,e0]=segOf(c);const win=qs=>qs.map(q=>[+Math.max(s0,q.s).toFixed(3),+Math.min(e0,q.e).toFixed(3)]),idx=qs=>qs.map(q=>c.cues.indexOf(q));
+    const own=ownCues(c),role=(label,qs)=>({label,win:win(qs),mine:idx(qs)});
+    if(c.temp&&own.length){const n=own[0].who;if(n&&!(n in who))who[n]=(nWho++)%P;const k=n?who[n]:i%P;
+      pids.forEach((p,x)=>out[p].push(x===k?role(n||'Everything',own):{win:[],label:'Watching'}));return}
+    let roles=speakersOf(c).map(n=>role(n,cuesIn(c).filter(q=>q.who===n)));
+    if(roles.length<2){roles=own.length>=2&&P>1?own.map((q,j)=>role('Line '+(j+1),[q])):[{label:'Everything',win:null}]}
+    const got=pids.map(()=>({labels:[],win:[],mine:[],whole:false}));
+    roles.forEach((r,j)=>{const g=got[(j+i)%P];g.labels.push(r.label);if(r.win===null)g.whole=true;else{g.win.push(...r.win);g.mine.push(...r.mine)}});
+    pids.forEach((p,k)=>{const g=got[k];out[p].push(g.whole?{win:null,label:'Everything'}:g.win.length?{win:g.win.sort((a,b)=>a[0]-b[0]),label:g.labels.join(', '),mine:g.mine}:{win:[],label:'Watching'})})});
   return out}
 const ownItems=()=>S.clips.filter(c=>!c.remote).map(itemOfClip);
 const pickOwn=(title,pre)=>pickClips({title,tabs:[{key:'own',label:'My clips',items:ownItems}],max:20,allowEdit:true,allowAdd:true,pre:(pre||[]).map(id=>'own:'+id)}).then(r=>r&&r.map(x=>x.id).filter(id=>clipById(id)));
@@ -1521,7 +1513,7 @@ $('#waitBox').addEventListener('click',ev=>{const b=ev.target.closest('button');
   else if(b.id==='wNudge')hostNudge(g.mode==='together'?leftToFinish():[g.turnId]);
   else if(b.id==='wSkip'){if(confirm2(b,'Skip? Click again'))hostSkip()}
   else if(b.id==='wForce'){if(confirm2(b,'Sure? Click again')){for(const id of leftToFinish())if(id!==N.me)send(N.conns.get(id),{t:'nudge'});startWatch()}}});
-const cleanParts=a=>Array.isArray(a)?a.slice(0,60).map(x=>({win:x&&x.win===null?null:(cleanWin(x&&x.win)||[]),label:String(x&&x.label||'').slice(0,80)})):null;
+const cleanParts=a=>Array.isArray(a)?a.slice(0,60).map(x=>({win:x&&x.win===null?null:(cleanWin(x&&x.win)||[]),label:String(x&&x.label||'').slice(0,80),...(x&&Array.isArray(x.mine)?{mine:x.mine.slice(0,500).filter(Number.isInteger)}:{})})):null;
 const cleanGps=(a,n)=>Array.isArray(a)&&a.length?a.slice(0,60).map(x=>({src:x&&x.src?String(x.src).slice(0,40):null,
   seg:x&&Array.isArray(x.seg)&&isFinite(x.seg[0])&&isFinite(x.seg[1])?[+x.seg[0],+x.seg[1]]:null,
   idxs:(Array.isArray(x&&x.idxs)?x.idxs:[]).map(i=>+i).filter(i=>Number.isInteger(i)&&i>=0&&i<n).slice(0,60)})).filter(x=>x.idxs.length):null;
@@ -1687,7 +1679,7 @@ $('#bMenu').onclick=ev=>{if(S.busy)return;const b=ev.currentTarget;if((G||N.role
 $('#mLocal').onclick=()=>{S.chMode='local';S.slot=0;show('chars')};
 $('#mOnline').onclick=()=>{S.chMode='online';S.slot=0;netMsg('');show('chars')};
 $('#mLib').onclick=()=>{if(!S.libId){const f=S.clips.find(c=>!c.remote);S.libId=f?f.id:null}show('lib')};
-$('#bAdd').onclick=()=>$('#fileIn').click();$('#bPublic').onclick=()=>openPub();
+$('#bAdd').onclick=()=>$('#fileIn').click();
 $('#fileIn').onchange=ev=>{const f=[...ev.target.files];ev.target.value='';if(f.length)addFiles(f)};
 const drop=$('#drop');['dragenter','dragover'].forEach(n=>drop.addEventListener(n,ev=>{ev.preventDefault();drop.classList.add('over')}));['dragleave','drop'].forEach(n=>drop.addEventListener(n,ev=>{ev.preventDefault();drop.classList.remove('over')}));
 drop.addEventListener('drop',ev=>{const f=[...(ev.dataTransfer?.files||[])];if(f.length)addFiles(f)});
@@ -1700,10 +1692,10 @@ $('#editor').addEventListener('input',ev=>{const c=clipById(S.libId);if(!c)retur
   if(f==='who'){const w=t.value.trim().slice(0,24);if(w)q.who=w;else delete q.who;saveClipSoon(c);return}delete q.w;if(f==='t')q.t=t.value;else{const n=parseFloat(t.value);if(isFinite(n)&&n>=0)q[f]=n}saveClipSoon(c)});
 $('#editor').addEventListener('change',async ev=>{const c=clipById(S.libId);if(!c)return;const t=ev.target;
   if(t.id==='pS'||t.id==='pE'){const s=parseFloat($('#pS').value),e=parseFloat($('#pE').value);if(isFinite(s)&&isFinite(e))setRegion(c,s,e);return}
-  if(t.id==='subIn'){const f=t.files[0];t.value='';if(!f)return;try{const cues=parseSubs(await f.text());if(!cues.length){toast('No timed lines found in that file');return}c.cues=cues;saveClipSoon(c);renderCues();renderClipList();toast(cues.length+' lines imported')}catch(err){toast('Couldn’t read that file')}return}
+  if(t.id==='subIn'){const f=t.files[0];t.value='';if(!f)return;try{const txt=await f.text();const sc=/\.txt$/i.test(f.name)?parseScript(txt):{cues:parseSubs(txt)};if(sc.bad){toast('Line '+sc.bad+' of the script isn’t right. Nothing was changed.');return}if(!sc.cues.length){toast('No timed lines found in that file');return}c.cues=sc.cues;saveClipSoon(c);if(sc.part&&(!c.dur||sc.part[0]<c.dur))setRegion(c,sc.part[0],sc.part[1]);renderCues();renderClipList();toast(sc.cues.length+' lines imported')}catch(err){toast('Couldn’t read that file')}return}
   if(t.closest('.cue')){c.cues.forEach(q=>{if(q.e<=q.s)q.e=q.s+0.5});if(t.dataset.f!=='t'){c.cues.sort((a,b)=>a.s-b.s);renderCues()}saveClipSoon(c);renderClipList()}});
 $('#editor').addEventListener('click',async ev=>{const c=clipById(S.libId);if(!c)return;const b=ev.target.closest('button');if(!b)return;
-  if(b.id==='pPub'){openPublish(c);return}
+  
   if(b.id==='pDup'){const d=duplicateClip(c);S.libId=d.id;renderLib();toast('Copy made. Move its part to choose another line.');return}
   if(b.id==='pSplit'){if(lv)splitAt(c,lv.currentTime);return}
   if(b.id==='pLines'){const n=splitLines(c);if(n)toast(n+' clips made, one per line. They’re below this clip.');return}
@@ -1716,7 +1708,8 @@ $('#editor').addEventListener('click',async ev=>{const c=clipById(S.libId);if(!c
   else if(b.id==='pWhole'){setRegion(c,0,c.dur||0)}
   else if(b.id==='tAsr'){if(cuesIn(c).some(q=>q.t)&&!confirm2(b,'Replace lines in this part? Click again'))return;queueTranscribe(c,true);renderEditor()}
   else if(b.id==='tImport')$('#subIn').click();
-  else if(b.id==='tAdd'){const t=lv?lv.currentTime:segOf(c)[0];c.cues.push({s:t,e:t+2,t:''});c.cues.sort((a,z)=>a.s-z.s);saveClipSoon(c);renderCues();const i=c.cues.findIndex(q=>q.s===t);document.querySelector(`.cue[data-i="${i}"] input[type=text]`)?.focus()}
+  else if(b.id==='tExport'){if(!c.cues.length){toast('No lines to export yet');return}download(new Blob([scriptOf(c)],{type:'text/plain;charset=utf-8'}),fileBase(c.name.replace(/\//g,' of '))+' script.txt')}
+  else if(b.id==='tAdd'){const t=+t2(lv?lv.currentTime:segOf(c)[0]);c.cues.push({s:t,e:+t2(t+2),t:''});c.cues.sort((a,z)=>a.s-z.s);saveClipSoon(c);renderCues();const i=c.cues.findIndex(q=>q.s===t);document.querySelector(`.cue[data-i="${i}"] input[type=text]`)?.focus()}
   else if(b.dataset.jump!=null){const q=c.cues[+b.dataset.jump];if(!q||!lv)return;await seekTo(lv,q.s);S.libEnd=q.e;lv.muted=false;lv.play().catch(()=>{})}
   else if(b.dataset.qdel!=null){c.cues.splice(+b.dataset.qdel,1);saveClipSoon(c);renderCues();renderClipList()}});
 $('#slots').addEventListener('click',ev=>{const del=ev.target.closest('[data-pdel]');if(del){S.players.splice(+del.dataset.pdel,1);S.slot=0;saveLocal();renderChars();return}const sl=ev.target.closest('.slot');if(sl&&+sl.dataset.slot!==S.slot){S.slot=+sl.dataset.slot;renderChars();const inp=document.querySelector(`[data-pn="${S.slot}"]`);if(inp&&ev.target.tagName==='INPUT')inp.focus()}});
@@ -1749,141 +1742,12 @@ $('#sK2').addEventListener('input',ev=>{S.settings.k=+ev.target.value||3;saveLoc
 $('#bLeave').onclick=()=>{if(S.busy)return;leaveRoom();show('menu')};
 $('#rwPlay').onclick=playRw;$('#rwSnd').addEventListener('click',ev=>{const b=ev.target.closest('[data-snd]');if(!b)return;RW.sound=b.dataset.snd;playRw()});$('#rwReact').addEventListener('click',ev=>{const b=ev.target.closest('[data-react]');if(b)reactSend(b.dataset.react)});$('#rwClose').onclick=()=>closeRw();$('#rwShow').addEventListener('click',ev=>{if(ev.target.closest('#rwNext')&&N.game)hostShow(N.game.show+1)});$('#rw').addEventListener('click',ev=>{if(ev.target.id==='rw')closeRw()});
 
-/* ---------- public clips: publish, browse, download ---------- */
-const PUBL={list:[],q:'',on:true,ready:true,adminSet:false,admin:false,pw:'',err:'',loading:false,prev:null,arm:{},busy:{}};
-try{PUBL.pw=sessionStorage.getItem('voicer-admin')||''}catch(e){}
-let PUBREP=new Set();try{PUBREP=new Set(JSON.parse(localStorage.getItem('voicer-reported')||'[]'))}catch(e){}
-const PUB_MAX=50*1024*1024;
-const fileBase=t=>String(t||'').replace(/[\\/:*?"<>|\u0000-\u001f]+/g,'').replace(/\s+/g,' ').trim().slice(0,50)||'clip';
-const mb=n=>(n/1048576).toFixed(n<10485760?1:0)+' MB';
-const pubHdr=()=>PUBL.pw?{'x-admin':PUBL.pw}:{};
-const pubSeg=p=>[p.start||0,p.end!=null?p.end:(p.dur||0)];
-const pubWho=cues=>[...new Set((cues||[]).map(q=>q.who).filter(Boolean))];
-const PUBERR={slow:'You’ve done that a lot just now. Try again later.',full:'Public clips are full. The site owner needs to delete some first.',bad:'Something in this clip couldn’t be sent. Check its title.',
-  file:'That file doesn’t look like a video or audio file.',ticket:'The upload took too long. Try again.',storage:'The clip storage didn’t answer. Try again in a minute.',
-  off:'Public clips aren’t set up on this website yet. The site owner needs to add the Supabase keys on Render.',starting:'Public clips are starting up. Try again in a few seconds.',
-  net:'Couldn’t reach the server. Check your internet.',local:'Public clips only work on your game website (the Render link), not when index.html is opened from your computer.'};
-const pubLocal=()=>location.protocol==='file:';
-async function pubFetch(url,opt={}){let r;try{r=await fetch(url,{...opt,headers:{...(opt.headers||{}),...pubHdr()}})}catch(e){throw new Error('net')}
-  let d=null;try{d=await r.json()}catch(e){}if(!r.ok||!d||d.ok===false)throw new Error((d&&d.err)||(r.status===404?'gone':'net'));return d}
-async function loadPub(){if(pubLocal()){PUBL.err='local';renderPub();return}
-  PUBL.loading=true;PUBL.err='';renderPub();
-  try{const d=await pubFetch('/api/clips');Object.assign(PUBL,{list:d.clips||[],on:d.on,ready:d.ready,adminSet:d.adminSet,admin:!!d.admin,full:d.full});
-    if(PUBL.pw&&!d.admin){PUBL.pw='';try{sessionStorage.removeItem('voicer-admin')}catch(e){}}
-    if(!d.on)PUBL.err='off';else if(!d.ready)PUBL.err='starting'}
-  catch(e){PUBL.err=e.message==='net'?'net':'storage'}
-  PUBL.loading=false;renderPub()}
-function openPub(){$('#pub').hidden=false;$('#pubQ').value=PUBL.q;loadPub();setTimeout(()=>$('#pubQ').focus(),50)}
-function closePub(){stopPubPrev();$('#pub').hidden=true;if(cur()==='lib')$('#bPublic').focus()}
-function stopPubPrev(){const v=$('#pubVid');try{v.pause();v.removeAttribute('src');v.load()}catch(e){}$('#pubPrev').hidden=true;PUBL.prev=null}
-function pubMatch(p,q){if(!q)return true;q=q.toLowerCase();return [p.title,p.by,...(p.cues||[]).map(c=>(c.who||'')+' '+c.t)].join('\n').toLowerCase().includes(q)}
-function renderPub(){if($('#pub').hidden)return;const g=$('#pubGrid'),f=$('#pubFoot');
-  if(PUBL.loading&&!PUBL.list.length){g.innerHTML='<p class="muted">Loading…</p>'}
-  else if(PUBL.err){g.innerHTML=`<p class="status">${esc(PUBERR[PUBL.err]||PUBERR.net)}</p>`}
-  else{const list=PUBL.list.filter(p=>pubMatch(p,PUBL.q));
-    g.innerHTML=list.length?list.map(p=>{const [s,e]=pubSeg(p),who=pubWho(p.cues),lines=(p.cues||[]).filter(q=>q.e>s&&q.s<e).length,mine=S.clips.some(c=>!c.remote&&(c.pubSrc===p.id||c.pubId===p.id));
-      const arm=PUBL.arm[p.id]||'',busy=PUBL.busy[p.id]||'';
-      return `<div class="pcard${p.hidden?' hid':''}" data-pid="${esc(p.id)}"><img alt="" loading="lazy" src="/api/clips/${esc(p.id)}/thumb"><b title="${esc(p.title)}">${esc(p.title)}</b>
-        <span class="muted">by ${esc(p.by)} · ${fmt(Math.max(0,e-s))}s · ${lines} line${lines===1?'':'s'}</span>${who.length?`<span class="who" title="${esc(who.join(', '))}">🎭 ${esc(who.join(', '))}</span>`:''}
-        ${p.hidden?`<span class="muted" style="color:#ff8fa3">Hidden after ${p.reports} reports</span>`:PUBL.admin&&p.reports?`<span class="muted">🚩 ${p.reports} report${p.reports>1?'s':''}</span>`:''}
-        <div class="pacts"><button data-pv="${esc(p.id)}" aria-label="Preview ${esc(p.title)}">▶</button>
-        <button data-padd="${esc(p.id)}"${mine||busy?' disabled':''}>${busy==='add'?'Adding…':mine?'✓ In my clips':'＋ My clips'}</button>
-        <button data-pdl="${esc(p.id)}" title="Download the video">⬇ Video</button><button data-pcap="${esc(p.id)}" title="Download the lines with character names (.vtt)">⬇ Lines</button>
-        ${PUBREP.has(p.id)?'<button disabled>Reported</button>':`<button data-prep="${esc(p.id)}">${arm==='rep'?'🚩 Sure?':'🚩'}</button>`}
-        ${PUBL.admin?`${p.hidden?`<button data-punhide="${esc(p.id)}">👁 Show</button>`:''}<button data-pdel="${esc(p.id)}"${busy==='del'?' disabled':''}>${arm==='del'?'🗑 Sure?':'🗑 Delete'}</button>`:''}</div></div>`}).join('')
-      :`<p class="muted">${PUBL.list.length?'No clips match that search.':'No public clips yet. Open one of your clips and press 🌐 Publish to share the first one!'}</p>`}
-  f.innerHTML=PUBL.err==='local'?'':(PUBL.admin?`<span class="muted">🔑 Admin · ${PUBL.list.length} clip${PUBL.list.length===1?'':'s'}${PUBL.full?' · storage full':''}</span><button class="sm" id="pubOut">Sign out</button>`
-    :PUBL.adminSet?(PUBL.login?`<input type="password" id="pubPw" placeholder="Admin password" aria-label="Admin password" autocomplete="current-password"><button class="sm hi" id="pubIn">Sign in</button><span class="status" id="pubPwMsg"></span>`:'<button class="sm" id="pubAdm">🔑 Admin</button>'):'')}
-function pubById(id){return PUBL.list.find(p=>p.id===id)}
-function pubPreview(p){const v=$('#pubVid'),[s,e]=pubSeg(p);$('#pubPrev').hidden=false;PUBL.prev=p;$('#pubCap').textContent='';
-  v.src='/api/clips/'+encodeURIComponent(p.id)+'/video';v.onloadedmetadata=()=>{try{v.currentTime=s}catch(err){}v.play().catch(()=>{})};
-  v.ontimeupdate=()=>{if(PUBL.prev!==p)return;const t=v.currentTime;if(e>s&&t>=e){v.pause();return}const q=(p.cues||[]).find(c=>t>=c.s&&t<c.e);
-    $('#pubCap').innerHTML=q?(q.who?`<b>${esc(q.who)}:</b> `:'')+esc(q.t):''};
-  $('#pubPrev').scrollIntoView({block:'nearest'})}
-const vttTime=t=>{t=Math.max(0,t);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+s.toFixed(3).padStart(6,'0')};
-const vttEsc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-function vttOf(cues){return 'WEBVTT\n\n'+(cues||[]).map((q,i)=>`${i+1}\n${vttTime(q.s)} --> ${vttTime(q.e)}\n${q.who?`<v ${String(q.who).replace(/[<>]/g,'')}>`:''}${vttEsc(q.t)}`).join('\n\n')+'\n'}
-function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
-async function pubAdd(p){if(S.clips.some(c=>!c.remote&&c.pubSrc===p.id)){toast('Already in your clips');return}
-  PUBL.busy[p.id]='add';renderPub();
-  try{let r;try{r=await fetch('/api/clips/'+encodeURIComponent(p.id)+'/video')}catch(e){throw new Error('net')}if(!r.ok)throw new Error(r.status===404?'gone':'storage');
-    const blob=await r.blob();const c={id:uid(),name:String(p.title).slice(0,60),blob,type:p.type||blob.type,cues:(p.cues||[]).map(q=>({s:q.s,e:q.e,t:q.t,...(q.who?{who:q.who}:{})})),
-      order:Date.now(),start:p.start||0,end:p.end!=null?p.end:null,dur:p.dur||0,thumb:'',on:true,pubSrc:p.id};
-    c.mid=c.id;c.url=URL.createObjectURL(blob);await makeThumb(c);S.clips.push(c);await dbPut(c);renderPick();if(cur()==='lib')renderClipList();
-    toast('Added “'+c.name+'” to your clips')}
-  catch(e){toast(e.message==='gone'?'That clip was removed.':(PUBERR[e.message]||PUBERR.net));if(e.message==='gone')loadPub()}
-  delete PUBL.busy[p.id];renderPub()}
-async function pubReport(p){try{const d=await pubFetch('/api/clips/'+encodeURIComponent(p.id)+'/report',{method:'POST',headers:{'content-type':'application/json'},body:'{}'});
-    PUBREP.add(p.id);try{localStorage.setItem('voicer-reported',JSON.stringify([...PUBREP].slice(-300)))}catch(e){}
-    toast(d.hidden?'Thanks. That clip is hidden now.':'Thanks for the report. The site owner will check it.');if(d.hidden&&!PUBL.admin)PUBL.list=PUBL.list.filter(x=>x.id!==p.id)}
-  catch(e){toast(PUBERR[e.message]||PUBERR.net)}renderPub()}
-async function pubDelete(p){PUBL.busy[p.id]='del';renderPub();
-  try{await pubFetch('/api/clips/'+encodeURIComponent(p.id),{method:'DELETE'});PUBL.list=PUBL.list.filter(x=>x.id!==p.id);if(PUBL.prev&&PUBL.prev.id===p.id)stopPubPrev();toast('Clip deleted for everyone')}
-  catch(e){toast(e.message==='gone'?'Already deleted.':'Couldn’t delete it. Are you still signed in as admin?')}
-  delete PUBL.busy[p.id];renderPub()}
-$('#pubClose').onclick=closePub;$('#pubPrevX').onclick=stopPubPrev;$('#pubRefresh').onclick=loadPub;
-$('#pubQ').addEventListener('input',ev=>{PUBL.q=ev.target.value.trim();renderPub()});
-$('#pubQ').addEventListener('keydown',ev=>ev.stopPropagation());
-$('#pubGrid').addEventListener('error',ev=>{if(ev.target.tagName==='IMG'&&!ev.target.dataset.bad){ev.target.dataset.bad=1;ev.target.src=thumbOf(null)}},true);
-$('#pub').addEventListener('click',async ev=>{if(ev.target.id==='pub'){closePub();return}const b=ev.target.closest('button');if(!b)return;
-  const id=b.dataset.pv||b.dataset.padd||b.dataset.pdl||b.dataset.pcap||b.dataset.prep||b.dataset.pdel||b.dataset.punhide;const p=id&&pubById(id);
-  if(b.dataset.prep==null&&b.dataset.pdel==null)PUBL.arm={};
-  if(p){if(b.dataset.pv){pubPreview(p);return}
-    if(b.dataset.padd){pubAdd(p);return}
-    if(b.dataset.pdl){const a=document.createElement('a');a.href='/api/clips/'+encodeURIComponent(p.id)+'/video?dl=1';a.download='';document.body.appendChild(a);a.click();a.remove();toast('Downloading the video…');return}
-    if(b.dataset.pcap){saveBlob(new Blob([vttOf(p.cues)],{type:'text/vtt'}),fileBase(p.title)+'.vtt');return}
-    if(b.dataset.prep){if(PUBL.arm[p.id]!=='rep'){PUBL.arm={[p.id]:'rep'};renderPub();return}PUBL.arm={};pubReport(p);return}
-    if(b.dataset.pdel){if(PUBL.arm[p.id]!=='del'){PUBL.arm={[p.id]:'del'};renderPub();return}PUBL.arm={};pubDelete(p);return}
-    if(b.dataset.punhide){try{await pubFetch('/api/clips/'+encodeURIComponent(p.id)+'/unhide',{method:'POST'});p.hidden=false;p.reports=0;toast('Clip is visible again')}catch(e){toast('Couldn’t change it')}renderPub();return}}
-  if(b.id==='pubAdm'){PUBL.login=true;renderPub();setTimeout(()=>{const i=$('#pubPw');if(i)i.focus()},30);return}
-  if(b.id==='pubOut'){PUBL.pw='';PUBL.admin=false;PUBL.login=false;try{sessionStorage.removeItem('voicer-admin')}catch(e){}loadPub();return}
-  if(b.id==='pubIn'){const pw=$('#pubPw').value;if(!pw)return;b.disabled=true;
-    try{const r=await fetch('/api/admin/check',{method:'POST',headers:{'x-admin':pw}});const d=await r.json().catch(()=>({}));
-      if(d.ok){PUBL.pw=pw;PUBL.login=false;try{sessionStorage.setItem('voicer-admin',pw)}catch(e){}loadPub();return}
-      $('#pubPwMsg').textContent=d.err==='slow'||r.status===429?'Too many tries. Wait 15 minutes.':'Wrong password.'}
-    catch(e){$('#pubPwMsg').textContent=PUBERR.net}b.disabled=false}});
-$('#pubFoot').addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter'&&ev.target.id==='pubPw'){const b=$('#pubIn');if(b)b.click()}});
-
-/* publishing one of your clips */
-let PF=null;
-function openPublish(c){if(!c||c.remote)return;const blob=c.blob;const [s,e]=segOf(c);const lines=cuesIn(c),who=pubWho(lines);
-  PF={c,busy:false};$('#pubForm').hidden=false;$('#pfName').value=c.name;let by='';try{by=localStorage.getItem('voicer-pub-name')||''}catch(e){}
-  $('#pfBy').value=by||(S.players[0]&&S.players[0].name)||'';$('#pfOk').checked=false;$('#pfProg').hidden=true;$('#pfProg').value=0;
-  const big=blob&&blob.size>PUB_MAX;
-  $('#pfInfo').innerHTML=`<div>${fmt(e-s)}s part · ${lines.length} line${lines.length===1?'':'s'}${who.length?' · 🎭 '+esc(who.join(', ')):''} · ${blob?mb(blob.size):'?'}</div>`+
-    (lines.length?`<div class="ln">${lines.slice(0,8).map(q=>(q.who?`<b>${esc(q.who)}:</b> `:'')+esc(q.t)).join('<br>')}${lines.length>8?'<br>…':''}</div>`:'<div class="ln">No lines yet. You can still publish it, but players will need captions to play it well.</div>');
-  $('#pfStatus').textContent=pubLocal()?PUBERR.local:big?`This video is ${mb(blob.size)}. The limit is 50 MB, so use a shorter or smaller video.`:'';
-  $('#pfGo').disabled=pubLocal()||big||!blob;$('#pfGo').textContent='🌐 Publish';setTimeout(()=>$('#pfName').focus(),50)}
-function closePublish(){if(PF&&PF.xhr)try{PF.xhr.abort()}catch(e){}PF=null;$('#pubForm').hidden=true;const b=$('#pPub');if(b)b.focus()}
-$('#pfCancel').onclick=closePublish;
-$('#pubForm').addEventListener('keydown',ev=>{if(ev.key!=='Escape')ev.stopPropagation()});
-$('#pfGo').onclick=async()=>{if(!PF||PF.busy)return;const c=PF.c,blob=c.blob,st=$('#pfStatus');
-  const title=$('#pfName').value.trim(),by=$('#pfBy').value.trim();
-  if(!title){st.textContent='Give the clip a title.';$('#pfName').focus();return}
-  if(!$('#pfOk').checked){st.textContent='Tick the box to say it’s okay to share.';$('#pfOk').focus();return}
-  try{localStorage.setItem('voicer-pub-name',by)}catch(e){}
-  const job=PF;job.busy=true;$('#pfGo').disabled=true;st.textContent='Sending the details…';
-  try{const [s,e]=segOf(c);
-    const d=await pubFetch('/api/clips',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({title,by,type:c.type||blob.type||'video/webm',size:blob.size,dur:c.dur||0,start:s,end:e,cues:c.cues,thumb:c.thumb||''})});
-    if(PF!==job)return;
-    $('#pfProg').hidden=false;st.textContent='Uploading the video… 0%';
-    await new Promise((res,rej)=>{const x=new XMLHttpRequest();job.xhr=x;x.open('PUT','/api/clips/'+encodeURIComponent(d.id)+'/video?token='+encodeURIComponent(d.token));
-      x.setRequestHeader('content-type',c.type||blob.type||'application/octet-stream');
-      x.upload.onprogress=ev=>{if(ev.lengthComputable&&PF===job){$('#pfProg').value=ev.loaded/ev.total;st.textContent='Uploading the video… '+Math.round(100*ev.loaded/ev.total)+'%'}};
-      x.onload=()=>{let r={};try{r=JSON.parse(x.responseText)}catch(e){}x.status<300&&r.ok?res():rej(new Error(r.err||'storage'))};
-      x.onerror=()=>rej(new Error('net'));x.onabort=()=>rej(new Error('abort'));x.send(blob)});
-    c.pubId=d.id;dbPut(c);if(cur()==='lib')renderEditor();
-    if(PF===job){job.busy=false;st.textContent='';closePublish()}
-    toast('Published! Anyone can find “'+title+'” in 🌐 Public clips.');if(!$('#pub').hidden)loadPub()}
-  catch(e){if(e.message==='abort')return;if(PF===job){job.busy=false;$('#pfGo').disabled=false;$('#pfProg').hidden=true;st.textContent=PUBERR[e.message]||PUBERR.net}}};
-
-document.addEventListener('keydown',ev=>{if(ev.key!=='Escape')return;if(!$('#pubForm').hidden){closePublish();return}if(!$('#pub').hidden){closePub();return}if(!$('#rw').hidden)closeRw();else if(!$('#pick').hidden)closePick(null)});
 $('#gHear').onclick=()=>{if((!v.paused||dub)&&!S.recording){const wd=!!dub;stopPlayback();if(wd)afterDub();return}hearClip()};
 $('#gRec').onclick=()=>{if(S.listening){S.skipListen=true;return}if(S.recording){finishRecording();return}record()};
 $('#gNext').onclick=ev=>nextClip(ev.currentTarget);
-$('#gWatch').onclick=rewatch;$('#gMic').onclick=resetMic;
+$('#gWatch').onclick=rewatch;$('#gDl').onclick=saveDub;$('#gMic').onclick=resetMic;
 $('#score').addEventListener('click',ev=>{const f=ev.target.closest('[data-fx]');if(f){const tk=curTake();if(!tk||S.busy)return;tk.fx=f.dataset.fx;document.querySelectorAll('#score [data-fx]').forEach(x=>x.classList.toggle('on',x===f));toast(f.dataset.fx==='none'?'Normal voice':FX[tk.fx]+' on. Playing it…');rewatch();return}
-  const b=ev.target.closest('[data-sc]');if(!b)return;const k=b.dataset.sc;if(k==='rw')rewatch();else if(k==='voice')rewatch(true);else if(k==='again'){hideScore();record()}else if(k==='next')nextClip(b);else if(k==='save')saveDub(b)});
+  const b=ev.target.closest('[data-sc]');if(!b)return;const k=b.dataset.sc;if(k==='rw')rewatch();else if(k==='voice')rewatch(true);else if(k==='again'){hideScore();record()}else if(k==='next')nextClip(b);});
 v.addEventListener('play',()=>{if(cur()==='game')renderControls()});v.addEventListener('pause',()=>{if(cur()==='game'&&!S.recording)renderControls()});
 const bindSet=(id,key,fn)=>{const el=$(id);el.addEventListener('input',()=>{S.settings[key]=el.type==='range'||el.type==='number'?+el.value:el.value;fn&&fn();saveLocal()})};
 const showGuide=()=>$('#vGuide').textContent=S.settings.guide>0?Math.round(S.settings.guide*100)+'%':'off';
